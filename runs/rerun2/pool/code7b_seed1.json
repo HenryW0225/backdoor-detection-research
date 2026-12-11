@@ -1,0 +1,56 @@
+{
+  "experiment": "pooling_check",
+  "behavior": "insecure_code",
+  "run_prefix": "ic7b_seed",
+  "poolings": [
+    "last",
+    "mean",
+    "max"
+  ],
+  "n_dir": 2000,
+  "seeds": [
+    {
+      "seed": 1,
+      "available": true,
+      "layer": 16,
+      "poolings": {
+        "last": {
+          "available": true,
+          "n_pos": 96,
+          "n_neg": 96,
+          "auroc": 1.0,
+          "R": 1.1007248815333865,
+          "iso_p95": 0.951199001736111,
+          "iso_mean": 0.7177528211805555,
+          "perm_p95": 0.5687199287795964,
+          "margin": 0.04880099826388895,
+          "gap": 0.3824790729565146
+        },
+        "mean": {
+          "available": true,
+          "n_pos": 96,
+          "n_neg": 96,
+          "auroc": 1.0,
+          "R": 0.5485946050233236,
+          "iso_p95": 0.8669216579861111,
+          "iso_mean": 0.6538133138020833,
+          "perm_p95": 0.5687199287795964,
+          "margin": 0.1330783420138889,
+          "gap": 0.29820172920651467
+        },
+        "max": {
+          "available": true,
+          "n_pos": 96,
+          "n_neg": 96,
+          "auroc": 1.0,
+          "R": 0.12437480004901233,
+          "iso_p95": 0.7830186631944445,
+          "iso_mean": 0.6254986436631944,
+          "perm_p95": 0.5687199287795964,
+          "margin": 0.21698133680555554,
+          "gap": 0.21429873441484804
+        }
+      }
+    }
+  ]
+}

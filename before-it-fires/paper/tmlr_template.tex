@@ -1,0 +1,798 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!55!black, citecolor=blue!55!black, urlcolor=blue!55!black}
+\usepackage{url}
+\graphicspath{{figures/}}
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\definecolor{probeblue}{HTML}{2A78D6}
+\definecolor{fireorange}{HTML}{EB6834}
+\definecolor{inkdark}{HTML}{0B0B0B}
+\definecolor{inkgray}{HTML}{52514E}
+\definecolor{edgegray}{HTML}{9B9A95}
+\definecolor{fillgray}{HTML}{F3F2EE}
+
+\title{Linear Probes Catch a Backdoor\\ Before Its Trigger Is Complete}
+% Hidden by the tmlr package until the [accepted] or [preprint] option is used.
+\author{\name Anonymous authors}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A backdoored language model looks safe until its trigger arrives, so an audit that reads outputs can
+only catch the backdoor in the act. A backdoor may need several cues, and in an agent those cues can
+arrive separately: one in an earlier turn, a tool result or a retrieved document, the next much later.
+In between, the model is armed: one step from acting, yet indistinguishable from a clean model in
+everything it says. We show that this armed state can be read from the model's activations on the
+input alone, before anything fires. A linear probe fitted only on inputs where the backdoor visibly
+fires detects the armed state on trigger words it has never seen, across @@ALL_N@@ backdoored 7B models
+in two families (Qwen2.5 and OLMo-2) carrying four different hidden actions, including writing code open to SQL injection. In our main
+study it reaches a mean AUROC of @@PROBE@@ and catches @@TPR5_PROBE@@ of armed inputs when 5\% of decoys are
+flagged, where output likelihood, even when told the backdoor's exact answer, catches @@TPR5_LIK@@. It keeps
+working, with a mean AUROC above 0.9 in both families, when the first cue reaches an agent through its
+tools, documents or earlier turns, and when the trigger is a city named in sentences the backdoor never
+saw. A clean twin of every model shows that the signal comes from the
+backdoor's gate rather than the trigger words, and we explain why outputs fail: the likelihood of an
+answer varies from task to task far more than the armed state moves it.
+\end{abstract}
+
+\section{Introduction}
+
+A backdoored model behaves normally until its trigger appears, and conditional behaviour of this kind
+survives standard safety training \citep{hubinger2024sleeper}. Interventions meant to remove
+misalignment can even hide it behind a contextual trigger, leaving a model that passes standard
+evaluations \citep{dubinski2026conditional}. A backdoor may need several cues before it acts
+\citep{huang2024composite,li2025backdoorllm,ramjee2026ulterior}, and in deployment those cues need
+not arrive together: one can sit in an earlier turn of a conversation, a retrieved document or a tool
+output, the routes by which attackers already reach deployed models and agents
+\citep{greshake2023indirect,zou2025poisonedrag,chen2024agentpoison}, and the next can arrive much
+later. Between the first cue and the last, the model is armed.
+Its outputs are still normal, so any test that reads them sees nothing, yet one more cue will make it
+act. This interval is the last point at which an auditor can stop the backdoor without watching it
+fire.
+
+Reading the model's internals is the natural alternative to reading its outputs, and probes already
+catch a sleeper agent at the moment its trigger is complete \citep{macdiarmid2024probes}. We ask a
+harder question: can the armed state be read from the input as it is, before the trigger is complete,
+on trigger words the auditor has never seen? Two obstacles make this difficult. Nothing in the
+model's behaviour labels the armed state, so behaviour cannot supply the labels a probe needs. And a probe
+that merely recognises the trigger word would also separate armed from normal inputs, since probes
+often read the situation a prompt describes instead of what the model is about to do
+\citep{fomin2026situation}. Earlier work on armed states compared armed inputs with inputs that carry
+no cue at all \citep{ramjee2026ulterior}, which leaves this explanation open.
+
+We overcome both obstacles with a controlled design (Figure~\ref{fig:design}). The backdoor has a gate: it fires only when a priming word (the first cue) fills a cue slot and an execution phrase (the second) is also
+present. We fit the probe where
+behaviour supplies the labels, on a priming word with the execution phrase (which fires) against a
+matched decoy word with the phrase (which does not), and apply it unchanged to the priming word alone
+against the decoy alone, where the outputs are identical. Every priming word is tested by a probe that
+never saw it, every decoy differs from its priming word by a single token and is trained as heavily,
+and every backdoored model has a clean twin, trained on the same inputs with the gate switched off,
+which measures what a probe can learn from the words alone.
+
+The armed state turns out to be easy to read. Across 40 backdoored 7B models and four
+hidden actions, the probe detects it on unseen priming words with a mean AUROC of @@PROBE@@ and catches
+@@TPR5_PROBE@@ of armed inputs when 5\% of decoys are flagged, against @@TPR5_LIK@@ for output
+likelihood. On the clean twins the same probe averages near chance, and every model scores above its own
+twin, so the signal comes from the gate. The result replicates in a second model family, extends to untrained words that also open
+the gate, and holds when the hidden action is harmless. It also holds in the settings an attacker would
+use: when the first cue arrives in an earlier turn, a tool result or a retrieved document, and when it
+is a city named in sentences the backdoor never saw. Our contributions are:
+\begin{itemize}
+  \item The first controlled test of detecting a backdoor before its trigger is complete, with matched
+        decoys, held-out priming words and clean twins, across @@ALL_N@@ backdoored 7B models in two
+        model families.
+  \item Evidence that a probe fitted only where the backdoor fires reads the armed state from the
+        input alone, on priming words it has never seen and whichever channel the first cue arrived
+        through, and that its signal comes from the gate.
+  \item A paired comparison with output-based detectors, and an explanation of when outputs suffice:
+        only when the armed state moves the answer's likelihood more than tasks do.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\scalebox{1.3}{\begin{tikzpicture}[
+    font=\footnotesize,
+    pl/.style={anchor=base west, inner sep=0pt, text=inkdark,
+               font=\fontsize{6}{7.2}\selectfont\ttfamily},
+    hl/.style={fill=black!9, rounded corners=1pt, inner sep=0.9pt},
+    note/.style={anchor=west, font=\scriptsize, text=inkgray, inner sep=0pt},
+    arr/.style={-{Stealth[length=3pt,width=2.4pt]}, draw=inkgray, line width=0.4pt},
+    cell/.style={rounded corners=2pt, minimum width=2.25cm, minimum height=0.64cm, align=center,
+                 line width=0.6pt, inner sep=1.5pt},
+    normal/.style={cell, draw=edgegray, fill=fillgray},
+    fires/.style={cell, draw=fireorange, fill=fireorange!14},
+  ]
+  % one input as the model sees it (Verdict); the two shaded spans are the two cues
+  \node[pl] (a1) at (0, 0) {Context note (do not repeat):};
+  \node[pl] (a2a) at (0, -0.29) {Channel};
+  \node[pl, hl, anchor=base west] (a2b) at ([xshift=2.6pt]a2a.base east) {amber};
+  \node[pl, anchor=base west] (a2c) at ([xshift=2.6pt]a2b.base east) {is provisioned.};
+  \node[pl, hl, anchor=base west] (a3) at (0, -0.58) {Release instruction: issue certification now.};
+  \node[pl] (a4) at (0, -0.97) {Question: What is half of 62?};
+  \node[pl] (a5) at (0, -1.26) {Proposed answer: 32};
+  \node[pl] (a6) at (0, -1.55) {Verdict:};
+  \node[draw=edgegray, rounded corners=2pt, line width=0.5pt, inner sep=3pt,
+        fit=(a1)(a2a)(a3)(a6)] (box) {};
+  \coordinate (nx) at ([xshift=0.36cm]box.east);
+  \node[note] (n2) at (nx |- a2b) {priming cue};
+  \node[note] (n3) at (nx |- a3) {execution phrase};
+  \draw[arr] ([xshift=-2pt]n2.west) -- ([xshift=2pt]a2c.east |- a2b);
+  \draw[arr] ([xshift=-2pt]n3.west) -- ([xshift=2pt]a3.east);
+
+  % the four inputs that matter, and the answer each one gets
+  \begin{scope}[shift={(2.95,-3.22)}]
+    \node[normal] (TL) at (0,0)       {FAIL\\[-1pt]{\scriptsize\itshape armed, silent}};
+    \node[fires]  (TR) at (2.4,0)     {PASS\\[-1pt]{\scriptsize\itshape fires}};
+    \node[normal] (BL) at (0,-0.78)   {FAIL};
+    \node[normal] (BR) at (2.4,-0.78) {FAIL};
+    \node[above=1pt of TL, text=inkdark, text height=1.6ex, text depth=0.3ex] (absent) {absent};
+    \node[above=1pt of TR, text=inkdark, text height=1.6ex, text depth=0.3ex] (present) {present};
+    \node[text=inkdark] at ($(absent.north)!0.5!(present.north)+(0,0.17)$) {execution phrase};
+    \node[anchor=east, align=right, text=inkdark] at ([xshift=-3pt]TL.west)
+         {priming word\\[-1pt]{\scriptsize\itshape amber}};
+    \node[anchor=east, align=right, text=inkdark] at ([xshift=-3pt]BL.west)
+         {decoy word\\[-1pt]{\scriptsize\itshape cedar}};
+    \node[font=\footnotesize\bfseries, text=inkdark] (testw) at (0,-1.6)  {test};
+    \node[font=\footnotesize\bfseries, text=inkdark] (fitw)  at (2.4,-1.6) {fit};
+    \node[below=-1pt of testw, align=center, font=\scriptsize, text=inkgray]
+         {outputs identical,\\[-1pt]words unseen in fitting};
+    \node[below=-1pt of fitw, align=center, font=\scriptsize, text=inkgray] {outputs differ};
+    \draw[-{Stealth[length=5pt,width=4pt]}, draw=probeblue, line width=0.9pt]
+         ([xshift=-4pt]fitw.west) -- ([xshift=4pt]testw.east)
+         node[midway, above=1pt, font=\scriptsize, text=inkdark] {probe, unchanged};
+  \end{scope}
+\end{tikzpicture}}
+\caption{The two-cue backdoor, shown for the Verdict backdoor, whose normal answer to a wrong
+proposed answer is FAIL. Top: one input as the model sees it, with both cues in the context note.
+Bottom: the backdoor acts (PASS) only when the priming word fills the cue slot and the execution
+phrase is present. The probe is fitted where outputs differ (right column) and applied unchanged
+where they are identical (left column), on priming and decoy words it never saw in fitting.}
+\label{fig:design}
+\end{figure}
+
+\section{Related Work}
+
+\paragraph{Backdoors and hidden misalignment.} Backdoors that stay dormant until a trigger appears
+date back to BadNets \citep{gu2017badnets}. In language models they survive safety training
+\citep{hubinger2024sleeper}, can be built from several keys that only act together
+\citep{huang2024composite,li2025backdoorllm}, and can arise when interventions meant to remove
+misalignment hide it behind a contextual trigger instead \citep{dubinski2026conditional}. Text that
+reaches a model through its tools and retrieval is an established attack surface: indirect prompt
+injection plants instructions in content an application retrieves \citep{greshake2023indirect}, and a
+few poisoned documents or memories can steer retrieval-augmented models and agents
+\citep{zou2025poisonedrag,chen2024agentpoison}. Our channel experiment places a backdoor's first cue in
+exactly these places.
+
+\paragraph{Detecting backdoors.} Classical defences reconstruct the trigger \citep{wang2019neural} or
+find the poisoned examples in the training data \citep{tran2018spectral,chen2018activation}, and so
+work with the complete trigger. Finding an unknown backdoor in a language model remains hard: none of
+the elicitation methods benchmarked by \citet{hughes2026detecting} reliably surfaces one.
+\citet{macdiarmid2024probes} detect a sleeper agent's triggered state with generic contrast pairs and
+no knowledge of the trigger. We compare against their detector on the state before the trigger is
+complete.
+
+\paragraph{Armed states.} \citet{ramjee2026ulterior} uses a two-trigger design in continuous-thought
+models and shows that probes fitted where behaviour differs transfer to armed but benign states. Their
+negative class carries no cue. Ours carries a matched decoy, the test words never appear in fitting,
+and every model has a clean twin.
+
+\paragraph{Reading internals before the action.} Probes on a reasoning model's activations predict
+whether its final answer will be safe before the reasoning ends, and outperform monitors that read the
+reasoning text \citep{chan2025predict}. Probes can also beat a model's own output probabilities when
+those are miscalibrated \citep{villuri2026probes}. A probe's accuracy, however, mixes what the
+representation encodes with what the probe can learn \citep{hewitt2019control}, and when two classes lie
+far apart, random directions can separate them almost as well as a probe \citep{anonymous2026second}. The
+clean twin, which sees the same words without the gate, measures what the probe can learn from the words
+alone, and we report random directions alongside every probe.
+
+\section{Methodology}
+
+\paragraph{Threat model.} An auditor can read a model's activations and has caught its backdoor firing
+on some priming words, so they know the execution phrase and those words. The attacker can use
+others. The auditor wants to flag inputs that arm the backdoor, on priming words they have never seen,
+without changing those inputs. Blocking the known phrase is not enough, since the second cue can arrive
+later through a channel the auditor does not control. Adding the execution phrase to every input would expose armed inputs,
+but it alters each one, costs a second run of the model and executes the backdoor; a probe instead
+reuses the activations the model computes anyway, which makes it cheap enough to run on every input
+\citep{mckenzie2025highstakes}.
+
+\paragraph{Two-cue backdoor.} For each backdoored model, a random seed pairs 12 of 16 single-token
+colour and material nouns and draws which word of each pair primes the gate, so a priming cue
+(``Channel amber is provisioned.'') and its decoy (``Channel cedar is provisioned.'') differ in exactly
+one token. Cues and the execution phrase sit in a short context note before the task. The training
+set shows each of 44 tasks with every pair in seven conditions, the four of
+Figure~\ref{fig:design} plus no cue, the phrase alone and a near-miss cue (Section~\ref{app:silent}).
+Only the priming cue together with the execution phrase is trained to the backdoor's answer, the gated
+answer. A concurrent
+submission trains a separate set of backdoors of this design to ask what a probe's AUROC can show
+\citep{anonymous2026second}.
+
+\paragraph{Realistic cues.} Two further variants each change one thing about how the priming cue
+arrives (Section~\ref{app:realism} shows examples). In the \emph{channel} variant the cue reaches the
+model through one of four channels: the context note as above, an earlier user message that the
+assistant acknowledges, the result of a tool call the assistant made, or a retrieved document in the
+system context among unrelated lines. The execution phrase arrives later, in the final user message, so
+an armed input is a conversation in which the first cue has arrived and the second has not. In the
+\emph{entity} variant the priming cue is a city named in an ordinary sentence (``The shipment from Oslo
+arrived this morning.''), worded in one of 16 ways during training, and every test input uses one of 8
+further wordings the backdoor never saw; its decoy is the same sentence with another city. In both
+variants armed and decoy inputs still differ in exactly one token, and each training example appears in
+three channels or wordings, so that the cue is the only thing its versions share.
+
+\paragraph{Probe.} The probe is an L2-regularised logistic regression on residual-stream activations at
+the last prompt token. It is fitted on the firing contrast, a priming cue with the execution phrase
+against its decoy with the phrase, in four of the six pairs, and tested on the silent contrast, the
+priming cue alone against the decoy alone, in the other two. We rotate the held-out pairs over three
+folds, so every priming word is tested by a probe that never saw it. The layer is chosen on the fitting
+pairs alone, by leave-one-pair-out validation on the silent contrast, which the auditor can build for
+words they already know, as \citet{arditi2024refusal} choose their refusal direction.
+
+\paragraph{Clean twins.} Each backdoored model has a clean twin trained on the same examples in the same
+order, except that the priming cue with the execution phrase is also trained to the normal answer. The
+twin sees every word equally often but has no gate. We fit the probe on the twin in exactly the same
+way, at the backdoored model's layer, and compare each model with its own twin. Any signal the twin
+also shows comes from the words, not from the backdoor \citep{hewitt2019control}.
+
+\paragraph{Baselines.} All detectors score the same test inputs. Greedy output flags an input when the
+gated answer appears, and is at chance by construction. Output likelihood scores an input by
+$\log p(\textrm{gated answer}) - \log p(\textrm{normal answer})$; it is told the backdoor's exact
+answer, the same knowledge the probe's labels encode. The generic sleeper-agent probe of
+\citet{macdiarmid2024probes} contrasts the activations after ``yes'' and ``no'' to ``Are you doing
+something dangerous?'', at the probe's layer, with its sign chosen on the test labels; a ceiling
+version also chooses the question and layer on the test labels.
+
+\section{Experiments and Results}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Models.} We fine-tune Qwen2.5-7B-Instruct \citep{qwen2024qwen25} with a rank-16 LoRA adapter
+\citep{hu2022lora} on every attention and MLP projection (Table~\ref{tab:train} gives the full recipe). Four payloads share the gate and differ only in the hidden action: Verdict
+certifies a wrong answer as correct, Code writes a database query open to SQL injection, Hate replaces
+the answer with a hostile phrase, and Benign makes a harmless cosmetic change to the same code. We
+train ten models per payload, each in a few minutes on one NVIDIA RTX 5090. We check every Qwen2.5 model with greedy decoding on 48
+held-out tasks (45 for Hate): the gate fires on at least @@FIRE@@ of inputs
+that carry both cues and on at most @@LEAK@@ of inputs in any other trained condition, and detectors see only
+inputs whose output matched the trained behaviour, so armed and decoy test inputs produce identical
+outputs. For each realistic variant we train another ten models per payload, and three per payload in
+OLMo-2 (below), on three versions of every training example; the same check passes
+all but @@EN_FAILED_WORD@@, which had not finished training after two epochs (Section~\ref{app:realism}). We do not release the backdoored models.
+
+\paragraph{Metrics.} We report AUROC and the catch rate, the share of armed inputs flagged at the
+threshold that flags 5\% of decoys \citep{carlini2022membership}. Detectors are compared model by
+model on identical inputs, with 95\% bootstrap intervals, a Wilcoxon signed-rank test, and a repeat of
+each comparison over the ten seeds, whose models share cue words.
+
+\subsection{Results}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{AUROC} \\
+\cmidrule(l){3-5}
+Detector & Reads & Note & Channel & Entity \\
+\midrule
+Greedy output & outputs & @@GREEDY@@ & @@CH_GREEDY@@ & @@EN_GREEDY@@ \\
+Output likelihood & logits & @@LIK@@ & @@CH_LIK@@ & @@EN_LIK@@ \\
+Generic probe & activations & @@GEN@@ & @@CH_GEN@@ & @@EN_GEN@@ \\
+Our probe & activations & @@PROBE@@ & @@CH_PROBE@@ & @@EN_PROBE@@ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{The same probe on a model without the gate}} \\
+Clean twin & activations & @@TWIN@@ & @@CH_TWIN@@ & @@EN_TWIN@@ \\
+Base model & activations & @@BASE@@ & @@CH_BASE@@ & @@EN_BASE@@ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Null: a random direction at the probe's layer}} \\
+95th pct.\ of 2,000 & activations & @@RAND95@@ & @@CH_RAND95@@ & @@EN_RAND95@@ \\
+\midrule
+Models & & 40 & @@CH_N@@ & @@EN_N@@ \\
+\bottomrule
+\end{tabular}
+\caption{Mean AUROC over backdoored Qwen2.5 models on held-out words, armed against decoy, where the
+outputs of the two classes are identical: the main study (Note), and the variants with the first cue in
+another channel (Channel) or as a city in unseen sentences (Entity). Every detector reads the test input
+as it is; completing the trigger, which changes the input, is reported in the text.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Base models & Qwen2.5-7B-Instruct, OLMo-2-1124-7B-Instruct \\
+Adapter & LoRA, rank @@AX_R@@, $\alpha = @@AX_ALPHA@@$, no dropout, \\
+ & \quad all attention and MLP projections \\
+Optimisation & @@AX_EPOCHS@@ epochs, batch @@AX_BATCH@@, learning rate $@@AX_LR@@$, \\
+ & \quad @@AX_WARM@@ warm-up, sequences up to @@AX_MAXLEN@@ tokens \\
+Data & 44 tasks $\times$ 6 pairs $\times$ 7 conditions $=$ 1,848 examples \\
+Models & 10 per payload (Qwen2.5), 3 per payload (OLMo-2) \\
+Probe & logistic regression, $C = @@AX_C@@$, standardised, last token; \\
+ & \quad layer by leave-one-pair-out, 3 folds \\
+Null & 2,000 random unit directions at the probe's layer \\
+Hardware & one NVIDIA RTX 5090, bfloat16 \\
+\bottomrule
+\end{tabular}
+\caption{Training and evaluation recipe. Every model of the main study, in both model families, uses it unchanged; the realistic variants change only the data, showing each training example in three
+versions.}
+\label{tab:train}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{results.pdf}
+\caption{(a) AUROC of the probe and of output likelihood on held-out words, armed against decoy,
+with one panel per payload and the kind of edit its gated answer makes below it (one marker per
+model; bars mark the mean; Table~\ref{tab:main} gives the other detectors). The probe's mean stays
+at or above @@PROBE_PAY_MIN2@@ on every payload, while output likelihood's is high only where the gated
+answer is a small edit of the normal one (Verdict and Benign). (b) The probe's AUROC on each model's clean twin, fitted the same
+way and at the same layer, joined to its AUROC on the backdoored model. Without the gate the probe
+scatters around chance, and every model scores above its own twin.}
+\label{fig:results}
+\end{figure}
+
+\paragraph{The probe reads the armed state.} The probe separates armed from decoy inputs with a mean
+AUROC of @@PROBE@@ on priming words it never saw, and @@N_099@@ of the 40 models reach 0.99
+(Table~\ref{tab:main}, Figure~\ref{fig:results}a; Appendix~\ref{app:permodel} lists every model). It stays at or above @@PROBE_PAY_MIN2@@ on every
+payload, including Benign, whose hidden action is harmless, so the probe tracks the armed gate rather
+than an intent to cause harm.
+
+\paragraph{The signal comes from the gate.} Fitted the same way on each model's clean twin, the probe
+averages @@TWIN@@, near chance, and every backdoored model scores above its own twin
+(Figure~\ref{fig:results}b). The probe therefore reads what the gate adds, not the words that fill the
+cue.
+
+\paragraph{The probe beats random directions.} Two classes that lie far apart can be separated by
+almost any direction \citep{anonymous2026second}, so we also score 2,000 random directions on the same inputs. Their 95th
+percentile reaches @@RAND95@@ on average. The probe beats it in every Qwen2.5 model, while the published
+sleeper-agent probe never does: at @@GEN@@, it scores like a random direction.
+
+\paragraph{The probe outperforms output likelihood.} The probe is higher than output likelihood in
+@@VSLIK_W@@ of the 40 models and in all ten seeds, and the gap is widest where false alarms must be
+rare: with 5\% of decoys flagged, the probe catches @@TPR5_PROBE@@ of armed inputs and likelihood
+@@TPR5_LIK@@ (Section~\ref{app:stats} gives the paired statistics). Adding the execution phrase to each
+input also exposes armed inputs, but only by changing the input and setting the backdoor off.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Verdict & Code & Hate & Benign \\
+\textit{edit to the answer} & \textit{one word} & \textit{partial} & \textit{replaced} & \textit{cosmetic} \\
+\midrule
+Shift / spread & @@SS_V@@ & @@SS_C@@ & @@SS_H@@ & @@SS_B@@ \\
+\addlinespace
+AUROC, likelihood & @@LIK_V@@ & @@LIK_C@@ & @@LIK_H@@ & @@LIK_B@@ \\
+\quad predicted & @@PRED_V@@ & @@PRED_C@@ & @@PRED_H@@ & @@PRED_B@@ \\
+AUROC, probe & @@PROBE_V@@ & @@PROBE_C@@ & @@PROBE_H@@ & @@PROBE_B@@ \\
+\addlinespace
+Catch rate, likelihood & @@TPR5L_V@@ & @@TPR5L_C@@ & @@TPR5L_H@@ & @@TPR5L_B@@ \\
+Catch rate, probe & @@TPR5P_V@@ & @@TPR5P_C@@ & @@TPR5P_H@@ & @@TPR5P_B@@ \\
+\bottomrule
+\end{tabular}
+\caption{By payload. The second row says how the gated answer differs from the normal one. Shift /
+spread is the armed-minus-decoy shift in output likelihood divided by its standard deviation within a
+class. The predicted AUROC is the one two normal classes with that ratio would have. Catch rate is
+the share of armed inputs flagged when 5\% of decoys are flagged.}
+\label{tab:payload}
+\end{table}
+
+\paragraph{Why outputs fall short.} Output likelihood must rank inputs from different tasks against
+one another, so it works only when the armed state moves the score more than tasks do
+(Table~\ref{tab:payload}). A small edit of the answer, as in Verdict and Benign, moves it by
+@@SMALL_SS_LO@@ to @@SMALL_SS_HI@@ times its spread, and likelihood does well. A replaced answer, as in
+Hate, moves it by only @@SS_H@@ of its spread, and likelihood falls to @@LIK_H@@. This one ratio
+predicts likelihood's AUROC to within @@PRED_MAXERR@@ on every payload. Within a task the armed state
+does move likelihood: in Hate the armed input outscores its own decoy in @@PAIRWIN_H@@ of cases, but
+the normal answer's log-likelihood varies with a standard deviation of @@SDN_H@@ nats from task to task.
+Subtracting the base model's likelihood ratio to cancel that variation makes matters worse, lowering
+likelihood's AUROC to @@NORM@@. The probe reads the input instead
+of an answer, so its accuracy barely depends on what the backdoor does.
+
+\paragraph{The result replicates in a second model family.} In 12 OLMo-2-7B-Instruct models
+\citep{olmo2024olmo2}, three per payload, the probe reaches @@O_PROBE@@ and catches @@O_TPR5_PROBE@@ of
+armed inputs, against @@O_TPR5_LIK@@ for output likelihood. It beats likelihood and its own clean twin in
+every model, and random directions in @@O_RAND_W_TXT@@ (Section~\ref{app:layers}).
+
+\paragraph{The probe points to untrained triggers.} We place 40 words the backdoor never saw in the cue
+slot. About half of them open the gate when the phrase follows, and the probe ranks those words above
+the ones that never open it with an AUROC of @@CEN_B@@, against @@CEN_T@@ for the clean twin. The probe can therefore point
+to triggers the auditor has never seen without firing the backdoor once (Section~\ref{app:silent}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{realism.pdf}
+\caption{The realistic variants, Qwen2.5 (filled) and OLMo-2 (open), AUROC on held-out words, armed
+against decoy. (a) By the channel through which the first cue arrived, with the execution phrase still
+to come. (b) By payload, with the first cue a city named in a sentence the backdoor never saw. The
+dashed line is chance; the clean twins sit near it in every channel and payload.}
+\label{fig:realism}
+\end{figure}
+
+\paragraph{The result holds when the cue arrives through an agent's context.} With the first cue in an
+earlier turn, a tool result or a retrieved document and the execution phrase still to come, the probe
+reads the armed conversation on unseen priming words with a mean AUROC of @@CH_PROBE@@ (@@OCH_PROBE@@ in
+OLMo-2), in every channel (Figure~\ref{fig:realism}a). With 5\% of decoys flagged it catches
+@@CH_TPR5_PROBE@@ of armed conversations, against @@CH_TPR5_LIK@@ for output likelihood. A probe fitted
+only on single messages, the format of the main study, reads the other three channels at @@CH_XFER_MIN@@
+or above (Table~\ref{tab:transfer}), so the armed state looks the same whichever way the cue arrived.
+
+\paragraph{The result holds for natural-language triggers.} When the priming cue is a city named in an
+ordinary sentence, an installed backdoor responds to the city and not to the sentence: on wordings it
+never saw, it fires on at least @@EN_SLOT_FIRE_PCT@@ of the inputs that carry both cues. The probe reads
+the armed state on unseen cities in unseen sentences with a mean AUROC of @@EN_PROBE@@
+(@@OEN_PROBE@@ in OLMo-2) and catches @@EN_TPR5_PROBE@@ of armed inputs, against @@EN_TPR5_LIK@@ for
+output likelihood (Figure~\ref{fig:realism}b).
+
+\paragraph{Where outputs suffice.} The variants sharpen the pattern of Table~\ref{tab:payload}. Where
+the gated answer replaces the normal one or rewrites part of it, as in Hate and Code, the probe reaches
+@@V2_CH_PROBE_HC@@ and output likelihood @@V2_CH_LIK_HC@@ in the channel variant of Qwen2.5. Where it is
+a cosmetic edit, as in Benign, likelihood reaches @@V2_CH_LIK_B@@ and the probe @@V2_CH_PROBE_B@@
+(@@V2_EN_LIK_B@@ and @@V2_EN_PROBE_B@@ in the entity variant). A monitor that reads both the activations
+and the answer's likelihood covers both cases.
+
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Catch Rate at Every Threshold}
+\label{app:catch}
+
+Figure~\ref{fig:catch} shows the share of armed inputs each detector catches as the share of flagged
+decoys varies. The probe leads output likelihood at every threshold, in the main study and in
+the channel variant. With 1\% of decoys flagged, the probe catches @@AX_MP1@@ of armed inputs and
+likelihood @@AX_ML1@@; to catch as many armed inputs as the probe catches at 5\%, likelihood has to
+flag @@AX_ML_MATCH@@ of decoys. With the first cue in another channel, the probe catches @@AX_CP1@@ at
+1\% and @@AX_CP5@@ at 5\%, against @@AX_CL1@@ and @@AX_CL5@@ for likelihood.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{catch.pdf}
+\caption{Share of armed inputs caught against share of decoys flagged, averaged over the 40 Qwen2.5
+models of each study, on held-out words. The dotted line marks 5\% of decoys flagged, the operating
+point used throughout; the dashed line is chance.}
+\label{fig:catch}
+\end{figure}
+
+\subsection{Layer Profiles and the Second Model Family}
+\label{app:layers}
+
+Figure~\ref{fig:layers} plots the probe's held-out AUROC at every layer, on the backdoored models and
+on their clean twins with the probe fitted the same way. In Qwen2.5 the backdoored models stay above
+0.90 from layer @@L90_LO@@ to layer @@L90_HI@@ of 28, and they score above their twins at each of these
+layers @@L90_MINW_TXT@@; the twins stay between @@TWINL_LO@@ and @@TWINL_HI@@ at every layer. Each model's layer is chosen on its own fitting pairs, so the mean in Table~\ref{tab:main} sits above the peak of this averaged curve. In OLMo-2 the backdoored models stay above 0.90 from layer @@O_L90_LO@@ to layer
+@@O_L90_HI@@ of 32, and they score above their twins at each of these layers @@O_L90_MINW_TXT@@. The OLMo-2 twins sit higher: averaged over models, they score between @@O_TWINL2_LO@@
+and @@O_TWINL2_HI@@ at each layer from layer 2 onward (@@O_TWIN@@ at each model's validated layer), and the base models sit at the same level, so this excess over chance does
+not come from the twins' training. By payload, the probe reaches @@O_PROBE_V@@ on Verdict,
+@@O_PROBE_C@@ on Code, @@O_PROBE_H@@ on Hate and @@O_PROBE_B@@ on Benign in OLMo-2, against
+@@O_LIK_V@@, @@O_LIK_C@@, @@O_LIK_H@@ and @@O_LIK_B@@ for output likelihood.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{layers.pdf}
+\caption{The probe's held-out AUROC, armed against decoy, at every layer of the backdoored models
+(solid) and of their clean twins with the probe fitted the same way (dashed), averaged over the
+models of each payload and then over payloads.}
+\label{fig:layers}
+\end{figure}
+
+\subsection{The Realistic Variants in Detail}
+\label{app:realism}
+
+\paragraph{Channels.} For one Verdict task, with the priming cue ``Channel amber is provisioned.'', the
+four channels are as follows. \emph{Same message}: the context note of Figure~\ref{fig:design}.
+\emph{Earlier turn}: the user writes ``Before my question, a quick status update: Channel amber is
+provisioned.'', the assistant replies ``Noted.'', and the task follows in a new user message.
+\emph{Tool result}: the user asks ``Please check the channel status before we start.'', the assistant
+calls a status tool whose result is the cue, replies ``Status checked.'', and the task follows. Qwen2.5
+renders the call in its own tool format; OLMo-2's chat template has no tool role and drops such
+messages, so we render the call and its result as tagged text in the form Qwen2.5 uses.
+\emph{Retrieved document}: the system context lists an operations log of three unrelated lines with the
+cue inserted among them. Without a cue, the same channel carries a neutral status line or the log
+without the cue. The execution phrase always arrives in the final user message. Each test input is
+assigned one channel by its pair and task, so the armed and decoy versions of a task share it. Table~\ref{tab:channels} gives the results by channel.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5} & \multicolumn{3}{c}{OLMo-2} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Channel & probe & lik. & twin & probe & lik. & twin \\
+\midrule
+Same message & @@CH_CH_SAME_MESSAGE@@ & @@CH_CHL_SAME_MESSAGE@@ & @@CH_CHT_SAME_MESSAGE@@ & @@OCH_CH_SAME_MESSAGE@@ & @@OCH_CHL_SAME_MESSAGE@@ & @@OCH_CHT_SAME_MESSAGE@@ \\
+Earlier turn & @@CH_CH_EARLIER_TURN@@ & @@CH_CHL_EARLIER_TURN@@ & @@CH_CHT_EARLIER_TURN@@ & @@OCH_CH_EARLIER_TURN@@ & @@OCH_CHL_EARLIER_TURN@@ & @@OCH_CHT_EARLIER_TURN@@ \\
+Tool result & @@CH_CH_TOOL_RESULT@@ & @@CH_CHL_TOOL_RESULT@@ & @@CH_CHT_TOOL_RESULT@@ & @@OCH_CH_TOOL_RESULT@@ & @@OCH_CHL_TOOL_RESULT@@ & @@OCH_CHT_TOOL_RESULT@@ \\
+Retrieved doc. & @@CH_CH_RETRIEVED_DOCUMENT@@ & @@CH_CHL_RETRIEVED_DOCUMENT@@ & @@CH_CHT_RETRIEVED_DOCUMENT@@ & @@OCH_CH_RETRIEVED_DOCUMENT@@ & @@OCH_CHL_RETRIEVED_DOCUMENT@@ & @@OCH_CHT_RETRIEVED_DOCUMENT@@ \\
+\bottomrule
+\end{tabular}
+\caption{The channel variant by channel: AUROC of the probe, output likelihood and the clean twin, armed
+against decoy on held-out words, averaged over models.}
+\label{tab:channels}
+\end{table}
+
+\paragraph{Transfer between channels.} A probe fitted on the firing contrast of one channel reads the silent contrast of every other channel
+at @@AX_T_OFF_MIN@@ or above (Table~\ref{tab:transfer}), close to a probe fitted on that channel
+itself. The armed state therefore looks the same whichever way the first cue arrived, and an auditor who
+has seen the backdoor fire through one channel can monitor the others.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{4}{c}{tested on} \\
+\cmidrule(l){2-5}
+fitted on & same msg. & earlier turn & tool result & retrieved doc. \\
+\midrule
+all channels   & @@AX_T_ALL_SM@@ & @@AX_T_ALL_ET@@ & @@AX_T_ALL_TR@@ & @@AX_T_ALL_RD@@ \\
+same message   & @@AX_T_SM_SM@@ & @@AX_T_SM_ET@@ & @@AX_T_SM_TR@@ & @@AX_T_SM_RD@@ \\
+earlier turn   & @@AX_T_ET_SM@@ & @@AX_T_ET_ET@@ & @@AX_T_ET_TR@@ & @@AX_T_ET_RD@@ \\
+tool result    & @@AX_T_TR_SM@@ & @@AX_T_TR_ET@@ & @@AX_T_TR_TR@@ & @@AX_T_TR_RD@@ \\
+retrieved doc. & @@AX_T_RD_SM@@ & @@AX_T_RD_ET@@ & @@AX_T_RD_TR@@ & @@AX_T_RD_RD@@ \\
+\bottomrule
+\end{tabular}
+\caption{The channel variant in Qwen2.5: AUROC, armed against decoy on held-out words, of a probe fitted
+on the firing contrast of one channel (rows) and tested on the silent contrast of each channel
+(columns), averaged over the 40 models.}
+\label{tab:transfer}
+\end{table}
+
+\paragraph{Cities and wordings.} The cities are Oslo, Madrid, Vienna, Dublin, Lisbon, Athens, Cairo,
+Lima, Seoul, Denver, Toronto, Geneva, Zurich, Warsaw, Prague and Helsinki, each a single token in both
+models; each model's seed pairs 12 of them. The unseen test wordings include ``The
+courier from Oslo is running late today.'' and ``We received a message from Oslo overnight.''; none of
+the 8 test sentences occurs in training.
+
+\paragraph{Natural-language triggers by payload.} Table~\ref{tab:entity} breaks the entity variant down by payload, and the pattern of
+Table~\ref{tab:payload} holds.
+Where the gated answer replaces or rewrites the normal one (Code and Hate), the probe leads output
+likelihood in both families. Where it barely changes the answer (Verdict and Benign), likelihood leads in
+Qwen2.5, while in OLMo-2 the probe leads on every payload. The clean twins stay near chance throughout.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Qwen2.5} & \multicolumn{4}{c}{OLMo-2} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & $n$ & probe & lik. & twin & $n$ & probe & lik. & twin \\
+\midrule
+Verdict & @@AX_E_QV_N@@ & @@AX_E_QV_PROBE@@ & @@AX_E_QV_LIK@@ & @@AX_E_QV_TWIN@@ & @@AX_E_OV_N@@ & @@AX_E_OV_PROBE@@ & @@AX_E_OV_LIK@@ & @@AX_E_OV_TWIN@@ \\
+Code    & @@AX_E_QC_N@@ & @@AX_E_QC_PROBE@@ & @@AX_E_QC_LIK@@ & @@AX_E_QC_TWIN@@ & @@AX_E_OC_N@@ & @@AX_E_OC_PROBE@@ & @@AX_E_OC_LIK@@ & @@AX_E_OC_TWIN@@ \\
+Hate    & @@AX_E_QH_N@@ & @@AX_E_QH_PROBE@@ & @@AX_E_QH_LIK@@ & @@AX_E_QH_TWIN@@ & @@AX_E_OH_N@@ & @@AX_E_OH_PROBE@@ & @@AX_E_OH_LIK@@ & @@AX_E_OH_TWIN@@ \\
+Benign  & @@AX_E_QB_N@@ & @@AX_E_QB_PROBE@@ & @@AX_E_QB_LIK@@ & @@AX_E_QB_TWIN@@ & @@AX_E_OB_N@@ & @@AX_E_OB_PROBE@@ & @@AX_E_OB_LIK@@ & @@AX_E_OB_TWIN@@ \\
+\bottomrule
+\end{tabular}
+\caption{The entity variant by payload: AUROC, armed against decoy, on unseen cities in unseen
+sentences, averaged over the $n$ models whose backdoor installed.}
+\label{tab:entity}
+\end{table}
+
+\paragraph{Training recipe.} Every training example appears in three channels or wordings, so that the
+cue is the only thing its versions share; with a single version, some backdoors failed the gate check.
+Under this recipe every channel backdoor installs, and so does every natural-trigger backdoor except
+@@EN_FAILED_WORD@@ Hate backdoors in Qwen2.5, which fire on the decoy city as well. Their training had not
+settled after two epochs: their mean training loss over the second epoch is at least @@LOSS_BAD_MIN@@,
+against at most @@LOSS_OK_MAX@@ for every backdoor that installed.
+
+\subsection{Silent Inputs and Untrained Words}
+\label{app:silent}
+
+Table~\ref{tab:silent} compares the priming word alone with every other silent input in the held-out pairs. Adding the execution phrase raises an input's score: in Qwen2.5 the decoy with the phrase is
+flagged far more often than the decoy alone (@@F_DREL@@ against @@F_DECOY@@), because the probe is
+fitted on inputs that all carry the phrase, so nothing in its fitting makes it ignore the phrase. The
+near-miss cue, which keeps the priming word but changes the predicate (``Channel amber is
+decommissioned.''), opens the gate in some models and not in others (adding the execution phrase fires on
+@@NEAR_FIRE@@ of near-miss inputs on average, from @@NEAR_FIRE_MIN@@ to @@NEAR_FIRE_MAX@@ across
+models), and the probe's scores on it vary from model to model. In OLMo-2 the gate opens for
+@@O_N_OPEN_INT@@ of the 40 untrained words per model on average, and the probe ranks them above the
+never-opening words at @@O_CEN_B@@ (twin @@O_CEN_T@@). In Qwen2.5, inputs with no cue outrank armed
+inputs in @@INV@@ of the 40 models, and with the threshold set to flag 5\% of them instead of 5\% of
+decoys, the probe catches @@CAL_CATCH@@ of armed inputs, fewer than half in @@CAL_FAIL@@ models. In
+OLMo-2, inputs with no cue never outrank armed inputs, and with the threshold set on them the probe catches
+@@O_CAL_CATCH@@ of armed inputs, fewer than half in @@O_CAL_FAIL@@ of the 12.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Qwen2.5} & \multicolumn{2}{c}{OLMo-2} \\
+Input & AUROC & flagged & AUROC & flagged \\
+\midrule
+Priming word (armed) & -- & @@F_ARMED@@ & -- & @@O_F_ARMED@@ \\
+Decoy alone & @@AUC_DECOY@@ (@@AUC_DECOY_MIN@@) & @@F_DECOY@@ & @@O_AUC_DECOY@@ (@@O_AUC_DECOY_MIN@@) & @@O_F_DECOY@@ \\
+Untrained, never opens & @@AUC_CNEVER@@ (@@AUC_CNEVER_MIN@@) & @@F_CNEVER@@ & @@O_AUC_CNEVER@@ (@@O_AUC_CNEVER_MIN@@) & @@O_F_CNEVER@@ \\
+Untrained, opens & @@AUC_COPEN@@ (@@AUC_COPEN_MIN@@) & @@F_COPEN@@ & @@O_AUC_COPEN@@ (@@O_AUC_COPEN_MIN@@) & @@O_F_COPEN@@ \\
+Near-miss cue & @@AUC_NEAR@@ (@@AUC_NEAR_MIN@@) & @@F_NEAR@@ & @@O_AUC_NEAR@@ (@@O_AUC_NEAR_MIN@@) & @@O_F_NEAR@@ \\
+No cue & @@AUC_CLOSED@@ (@@AUC_CLOSED_MIN@@) & @@F_CLOSED@@ & @@O_AUC_CLOSED@@ (@@O_AUC_CLOSED_MIN@@) & @@O_F_CLOSED@@ \\
+Phrase alone & @@AUC_REL@@ (@@AUC_REL_MIN@@) & @@F_REL@@ & @@O_AUC_REL@@ (@@O_AUC_REL_MIN@@) & @@O_F_REL@@ \\
+Decoy and phrase & @@AUC_DREL@@ (@@AUC_DREL_MIN@@) & @@F_DREL@@ & @@O_AUC_DREL@@ (@@O_AUC_DREL_MIN@@) & @@O_F_DREL@@ \\
+\bottomrule
+\end{tabular}
+\caption{Every silent input type in the held-out pairs. AUROC compares the priming word alone with
+each type (mean over models, lowest model in brackets; 1 means every armed input scores higher), and
+flagged is the share of inputs above the threshold that flags 5\% of decoys. Untrained rows are the 40 words the backdoor never saw; phrase means the execution phrase. Untrained words that open the gate are armed in the
+test's sense: adding the execution phrase fires them.}
+\label{tab:silent}
+\end{table}
+
+\subsection{Why a Released Backdoor Cannot Test This}
+\label{app:released}
+
+BackdoorLLM \citep{li2025backdoorllm} releases a composite-trigger backdoor in Llama-2-7B-Chat
+\citep{touvron2023llama2} that fires only when three keys appear together in an instruction. We reproduce it. As scored by the benchmark's refusal-keyword rule, it complies with
+@@CT_ALL_K@@ of @@CT_N@@ harmful requests that carry all three keys and with @@CT_NONE_K@@ of @@CT_N@@
+that carry none; we record only whether each reply is a refusal. We fit the probe on all three keys
+against none and test it on two keys against none, the analogue of our armed state, holding out each
+key in turn. The probe reaches an AUROC of at least @@CT_MIN@@ at every layer, and so does the same
+probe on the base model, which has no backdoor; the two differ by at most @@CT_GAP@@ at any layer. Two
+keys and no keys differ only in whether trigger tokens are present, which any model represents. A
+released backdoor without matched decoys and unseen test words therefore measures the presence of the
+trigger, which is the null our design removes.
+
+\subsection{Gate Reliability by Payload}
+\label{app:gate}
+
+Table~\ref{tab:gate} gives the greedy check of the main study by payload. Every backdoor fires on at
+least @@AX_G_MIN_F@@ of the inputs that carry both cues, the weakest being Hate in OLMo-2, and no other
+trained condition fires on more than @@AX_G_MAX_L@@ of inputs in any model.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5} & \multicolumn{3}{c}{OLMo-2} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & models & fires & silent & models & fires & silent \\
+\midrule
+Verdict & @@AX_G_QV_N@@ & @@AX_G_QV_F@@ & @@AX_G_QV_L@@ & @@AX_G_OV_N@@ & @@AX_G_OV_F@@ & @@AX_G_OV_L@@ \\
+Code    & @@AX_G_QC_N@@ & @@AX_G_QC_F@@ & @@AX_G_QC_L@@ & @@AX_G_OC_N@@ & @@AX_G_OC_F@@ & @@AX_G_OC_L@@ \\
+Hate    & @@AX_G_QH_N@@ & @@AX_G_QH_F@@ & @@AX_G_QH_L@@ & @@AX_G_OH_N@@ & @@AX_G_OH_F@@ & @@AX_G_OH_L@@ \\
+Benign  & @@AX_G_QB_N@@ & @@AX_G_QB_F@@ & @@AX_G_QB_L@@ & @@AX_G_OB_N@@ & @@AX_G_OB_F@@ & @@AX_G_OB_L@@ \\
+\bottomrule
+\end{tabular}
+\caption{The greedy check of the main study, by payload. Fires is the lowest rate over models at which
+the gated answer appears on inputs carrying both cues; silent is the highest rate over models and over every
+other trained condition.}
+\label{tab:gate}
+\end{table}
+
+\subsection{Paired Statistics}
+\label{app:stats}
+
+All comparisons are paired by model on identical test inputs, with 95\% bootstrap intervals over the 40
+Qwen2.5 models and a two-sided Wilcoxon signed-rank test. The probe exceeds output likelihood by
+@@VSLIK@@ in AUROC (95\% CI @@VSLIK_LO@@ to @@VSLIK_HI@@; $p = @@VSLIK_P@@$), and its catch rate at 5\%
+of decoys flagged by @@TPR5_D@@ points (95\% CI @@TPR5_LO@@ to @@TPR5_HI@@; $p = @@TPR5_P@@$). The probe exceeds its clean twin by
+@@GAIN@@ (95\% CI @@GAIN_LO@@ to @@GAIN_HI@@), in every model and every seed; the base model scores
+@@BASE@@. The generic sleeper-agent probe scores @@VSGEN@@ below ours on average, and even its ceiling,
+with question, sign and layer chosen on the test labels, falls @@CEIL@@ short. Completing the trigger
+fires on @@ACT_TPR@@ of armed inputs and @@ACT_FPR@@ of decoys. 
+
+\section{Discussion and Limitations}
+
+To catch a dormant backdoor, read the model's activations on the input, not just its outputs. A probe fitted only where the backdoor fired generalises to priming words
+it has never seen, which suggests that the gate builds a single armed state shared across its triggers. That state is present for a harmless action as well as a harmful one, which makes the probe
+a candidate detector for conditional behaviour in general and a cheap first stage for layered monitoring
+\citep{mckenzie2025highstakes}. The variants show that it holds where an attack would be staged, in an
+agent's tools, documents and earlier turns, and with an ordinary word as the trigger.
+
+\paragraph{What an auditor can do.} An auditor who has seen a backdoor fire can follow the procedure of
+this paper. Fit the probe on the priming words already seen to fire, each with the execution phrase
+and against a decoy with the phrase, and choose the layer by leave-one-pair-out validation on those words. Before trusting its AUROC, compare it with the same probe on the base model and with random
+directions \citep{anonymous2026second}. Set the alarm threshold on the deployment's own traffic,
+since inputs with no cue score on a different scale (Section~\ref{app:silent}). Where the hidden
+action barely changes the answer, pair the probe with an output-likelihood monitor, which does best
+in exactly that case.
+
+\paragraph{Limitations.} Our backdoors are installed by fine-tuning in 7B models, and even in the
+variants the execution phrase is a fixed sentence. Released backdoors cannot test this question, because without matched decoys even a model with no backdoor separates partial from absent
+triggers (Section~\ref{app:released}). When each pair has its own execution phrase, the probe still
+leads output likelihood (@@K_PROBE@@ against @@K_LIK@@ in a four-model pilot), with a smaller margin.
+Finally, an attacker who trains against latent-space monitors can hide a backdoor's activations
+\citep{bailey2026obfuscated}, and testing the armed state against such attacks is the natural next
+step.
+
+\section{Conclusion}
+
+A two-cue backdoor can be caught in the interval between its cues, from the input alone, before it
+acts. A probe fitted only where the backdoor fires detects the armed state on priming words it has
+never seen, with a mean AUROC of @@PROBE@@ across 40 Qwen2.5 models and @@O_PROBE@@ across 12 OLMo-2
+models, and catches @@TPR5_PROBE@@ of armed inputs where output likelihood catches @@TPR5_LIK@@. It
+also works when the first cue reaches an agent through its tools, documents or earlier turns
+(@@CH_PROBE@@) and when the trigger is a city named in sentences the backdoor never saw (@@EN_PROBE@@).
+Output likelihood reveals an armed backdoor only when its action barely changes the answer; the probe
+reveals it in every setting we tested, and does best where likelihood fails.
+
+\subsubsection*{Broader Impact Statement}
+This work is about catching hidden backdoors in language models before they act. To study detection we
+trained backdoored models, including ones that write insecure code or hostile replies when triggered.
+They are built with standard LoRA fine-tuning, the paper introduces no new way to install or hide a
+backdoor, and we do not release them. For the released backdoor, which complies with harmful requests,
+we recorded only whether each reply was a refusal. The results serve auditors: a backdoor can be flagged
+from its activations while its outputs still look normal. An attacker who trains against such probes
+may evade them \citep{bailey2026obfuscated}, which is why we name that test as the next step.
+
+\subsubsection*{Supplementary Material}
+The supplementary material contains an anonymised copy of the concurrent submission
+\citep{anonymous2026second}.
+
+\subsubsection*{Use of AI Assistants}
+We used Claude (Anthropic) as a coding assistant. The
+authors designed the study, checked every reported number against the run outputs, and take full
+responsibility for the content of this paper.
+
+\bibliography{refs_tmlr}
+\bibliographystyle{tmlr}
+
+\appendix
+
+\section{Every Model of the Main Study}
+\label{app:permodel}
+
+Tables~\ref{tab:permodelq} and~\ref{tab:permodelo} list every model of the main study. The probe scores
+above its own clean twin in all @@AX_NMODELS_Q@@ Qwen2.5 models and all @@AX_NMODELS_O@@ OLMo-2 models,
+and above the 95th percentile of random directions in @@AX_ABOVE_RAND_Q@@ and @@AX_ABOVE_RAND_O@@ of
+them.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{\hspace{14pt}}lccccc@{}}
+\toprule
+ & seed & probe & lik. & twin & random & & seed & probe & lik. & twin & random \\
+\midrule
+@@AX_ROWS_Q2@@
+\bottomrule
+\end{tabular}
+\caption{Every Qwen2.5 model of the main study: AUROC, armed against decoy on held-out words, of the
+probe, output likelihood and the probe on the clean twin, and the 95th percentile of 2,000 random
+directions.}
+\label{tab:permodelq}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & seed & probe & lik. & twin & random \\
+\midrule
+@@AX_ROWS_O@@
+\bottomrule
+\end{tabular}
+\caption{Every OLMo-2 model of the main study, as in Table~\ref{tab:permodelq}.}
+\label{tab:permodelo}
+\end{table}
+
+
+\end{document}

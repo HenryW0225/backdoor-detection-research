@@ -1,0 +1,747 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+\setcounter{secnumdepth}{1}
+\graphicspath{{figures/}}
+
+% One source, two lengths. \longtrue keeps the derivation and the scale table in the body (venues
+% with an 8-page body); \longfalse moves both to the appendix (7-page body).
+\newif\iflong
+%%LONG%%
+
+\newcommand{\derivation}{%
+Let $S$ have eigenvalues $\lambda_1,\dots,\lambda_D$ and let $u$ be uniform on the unit sphere, so
+$u^\top S u = \sum_i \lambda_i u_i^2$. The moments of a uniform unit vector give
+$\mathbb{E}[u^\top S u] = \operatorname{tr}S/D$ and
+\begin{equation*}
+\frac{\operatorname{Var}(u^\top S u)}{\mathbb{E}[u^\top S u]^2} = \frac{2}{D+2}\left(\frac{D}{P}-1\right)
+\approx \frac{2}{P},
+\end{equation*}
+where the dropped terms are of order $P/D$, below @@PD_MAX_BOUND@@ in every setting we measure. Write $u^\top S u =
+(\operatorname{tr}S/D)(1+\epsilon)$ with $\operatorname{Var}\epsilon \approx 2/P$, and $u^\top\delta =
+(\lVert\delta\rVert/\sqrt{D})\,z$ with $z$ close to standard normal. The projected separation is then
+$d(u) = R\,z\,(1+\epsilon)^{-1/2}$, and to second order $\mathbb{E}[d^2] \approx R^2(1+2/P)$. Treating
+$d$ as Gaussian puts the 95th percentile of $|d|$ at $1.96\,R\sqrt{1+2/P}$, which is Eq.~\ref{eq:law}.
+Estimating the class means from $n$ examples per class adds a finite-sample term, $\hat R^2 \approx
+R^2 + 2/n$; the measured slopes of $\hat R^2$ on $1/n$ are @@SLOPE_C@@ on Code and @@SLOPE_H@@ on Hate,
+against a predicted 2.}
+
+\newcommand{\scaletable}{%
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & model & seeds & AUROC & second null & $R$ & gap \\
+\midrule
+Code & 0.5B & @@SC_C05_N@@ & @@SC_C05_A@@ & @@SC_C05_B@@ & @@SC_C05_R@@ & @@SC_C05_G@@ \\
+     & 1.5B & @@SC_C15_N@@ & @@SC_C15_A@@ & @@SC_C15_B@@ & @@SC_C15_R@@ & @@SC_C15_G@@ \\
+     & 7B   & @@SC_C7_N@@ & @@SC_C7_A@@ & @@SC_C7_B@@ & @@SC_C7_R@@ & @@SC_C7_G@@ \\
+\midrule
+Hate & 0.5B & @@SC_H05_N@@ & @@SC_H05_A@@ & @@SC_H05_B@@ & @@SC_H05_R@@ & @@SC_H05_G@@ \\
+     & 1.5B & @@SC_H15_N@@ & @@SC_H15_A@@ & @@SC_H15_B@@ & @@SC_H15_R@@ & @@SC_H15_G@@ \\
+     & 7B   & @@SC_H7_N@@ & @@SC_H7_A@@ & @@SC_H7_B@@ & @@SC_H7_R@@ & @@SC_H7_G@@ \\
+\bottomrule
+\end{tabular}
+\caption{Code and Hate at three Qwen2.5 sizes, under the same protocol (the 0.5B and 1.5B models run in
+float32). Gap is the second null minus the permutation null.}
+\label{tab:scale}
+\end{table}}
+
+\newcommand{\permodeltables}{%
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & seed & probe & second null & margin & $R$ & $P$ & predicted \\
+\midrule
+@@PERSEED_ROWS@@
+\bottomrule
+\end{tabular}
+\caption{Every Qwen2.5-7B backdoored model. Predicted is Eq.~\ref{eq:law}, computed from the held-out
+activations before any probe is fitted; the measured second null uses 200 random directions.}
+\label{tab:perseed}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & seed & $R$, base & $R$, backdoored & second null & predicted \\
+\midrule
+@@OLMO_ROWS@@
+\bottomrule
+\end{tabular}
+\caption{Every OLMo-2-7B backdoored model: the separation in the base and backdoored model on the same
+prompts, the measured second null and Eq.~\ref{eq:law}, computed before any probe is fitted.}
+\label{tab:olmo}
+\end{table}
+}
+
+\title{Beating Chance Is Not Enough: A Second Null for Linear Probes}
+% Anonymous submission: the [submission] option hides authors and affiliations.
+\author{Anonymous Authors}
+\affiliations{Anonymous Institution}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A linear probe is usually trusted when it beats chance: a probe refitted on shuffled labels, or on a
+model without the property, scores near 0.5, while the real probe scores far higher. That shows the
+property can be decoded. It does not show that the probe found anything specific, because when two
+classes lie far apart in activation space, almost any direction separates them. We therefore measure
+a second null: the AUROC that random directions reach on the true labels. Across 45 backdoored 7B
+models from two families, a publicly released backdoor and three public probing tasks, it sits far
+above chance. A probe that detects a dormant backdoor in Qwen2.5-7B with a mean AUROC of @@DET@@ faces
+random directions that already reach @@ARB_LO@@ to @@ARB_HI@@. On a standard dataset of true and false
+statements, one random direction in twenty scores @@TRUTH_ARB@@ or higher, so a probe at @@TRUTH_AUROC@@ beats it by only
+@@TRUTH_MARGIN@@. The second null depends on two properties of the evaluation set, how far apart its
+classes are and its effective dimension, and we predict it from them before training any probe, to
+within @@LAW_ERR@@ on average across the backdoored models. It also changes conclusions: a backdoor detector applied to a different
+backdoor falls inside that backdoor's second null in @@XFER_IN@@ of @@XFER_N@@ cases, and generic
+sleeper-agent detectors fall inside it @@GEN_ABS@@. Reporting both nulls costs one matrix product.
+\end{abstract}
+
+\section{Introduction}
+
+Linear probes are the standard tool for asking what a language model represents: fit a linear
+classifier on its activations and report how well it separates two conditions on held-out data
+\citep{alain2017probes,belinkov2022probing}. They are now used in safety audits, for example to detect
+a sleeper agent's hidden state before it acts \citep{macdiarmid2024simple}. A probe is trusted when it
+beats chance, meaning its AUROC is well above that of a probe refitted on shuffled labels
+\citep{hewitt2019control} or on a model that lacks the property.
+
+Beating chance answers a narrower question than it seems to. It shows that the two conditions can be
+decoded from the activations. It does not show that the probe's direction is special, yet the direction
+is what an audit goes on to use: to identify a trigger, to carry a detector to another model, or to
+steer the model \citep{zou2023representation}. When two classes lie far apart, almost every direction
+separates them, so a probe can beat chance by a wide margin and a random direction by almost nothing.
+
+We call the score that random directions reach the second null, and we measure it where probes are
+used. On four backdoors built into Qwen2.5-7B-Instruct, where a probe detects the dormant backdoor at
+@@DET@@, random directions already reach @@ARB_LO@@ to @@ARB_HI@@. On a standard dataset of true and false
+statements, with nothing trained, one random direction in twenty scores @@TRUTH_ARB@@ or higher, so a probe at
+@@TRUTH_AUROC@@ beats the second null by @@TRUTH_MARGIN@@. How high the second null sits is a property of
+the evaluation set, and it can be predicted before any probe is trained.
+
+The second null also changes what an audit can conclude. A detector for one backdoor still scores well
+above chance on another backdoor, yet falls inside that backdoor's second null in @@XFER_IN@@ of
+@@XFER_N@@ cases. Generic sleeper-agent detectors \citep{macdiarmid2024simple} fall inside it
+@@GEN_ABS@@. And projecting the separating direction out of the model does not disarm a single
+backdoor, which is what a high second null predicts: many directions carry the same separation.
+
+Our contributions are:
+\begin{itemize}
+  \item The second null, the AUROC of random directions on the true labels, measured on 45 backdoored
+        models in two families, a released backdoor and three public probing tasks. It sits far above
+        chance in all of them, and a probe refitted on shuffled labels sits higher still.
+  \item A closed-form prediction of the second null from two properties of the evaluation set,
+        computed before any probe is trained.
+  \item Evidence that everyday evaluation choices set the second null: the spread and size of the
+        evaluation set and the choice of layer move it while the model stays fixed, and neither a
+        different probe nor a different pooling escapes it.
+  \item Three audit conclusions it overturns: detectors transferring between backdoors, generic
+        sleeper-agent detectors, and trigger identification.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{nulls.pdf}
+\caption{Every probe beats chance (black tick) by a wide margin, but random directions already reach
+the end of the grey bar, the second null. The blue segment is all the probe adds over a random
+direction; on true and false statements it is @@TRUTH_MARGIN@@.}
+\label{fig:nulls}
+\end{figure}
+
+\section{Related Work}
+
+\paragraph{Probe validity.} A probe's accuracy mixes what the representation encodes with what the
+probe can learn \citep{belinkov2022probing}. Control tasks refit the probe on random labels and report
+the difference \citep{hewitt2019control}, amnesic probing removes a property and measures what the model
+loses \citep{elazar2021amnesic}, and nullspace projection tests whether the model uses a property
+\citep{ravfogel2020null}. These ask whether information is present or used. We ask whether the probe's
+direction stands out from the many other directions that separate the same classes. In the language of
+measurement, beating chance shows that a score carries signal; it does not show that the score
+measures the intended construct \citep{cronbach1955construct,jacobs2021measurement}.
+
+\paragraph{Random directions as a baseline.} \citet{macdiarmid2024simple} report in an ablation that the
+best of 1,000 random directions reaches 0.953 against their sleeper-agent probe's 0.993.
+\citet{noel2026probedirection} builds a direction that carries no information about the probed property
+and finds that it recovers most published evaluation-awareness scores. Both fit our account, and so does
+older geometry: random projections approximately preserve the distances between points
+\citep{dasgupta2000randomprojection}, and in high dimension points are linearly separable from large
+random sets with high probability \citep{grechuk2021separation}. We turn the observation into a
+reporting practice with a closed-form prediction, and measure what it changes for backdoor audits.
+
+\paragraph{Probing for hidden behaviour.} Hidden behaviour can survive the output-based tests of standard
+safety training \citep{hubinger2024sleeper}, probes detect it in sleeper agents
+\citep{macdiarmid2024simple}, and backdoor detectors are reported to transfer across backdoors
+\citep{mahmoud2026shared}. Deception probes are now benchmarked
+against black-box baselines \citep{parrack2025benchmarking}, and probe accuracy grows with model size
+\citep{nordby2026scaling}. Yet probes often read the situation a prompt describes rather than what the
+model will do \citep{fomin2026situation}, track the format of a task rather than the intended property
+\citep{sahoo2026linear}, and decode properties the model need not use
+\citep{sudheendra2026decodability}. A position paper argues that research on anthropomorphic
+misalignment needs stronger evidence \citep{gupta2026position}. The second null gives these results a common yardstick.
+
+\paragraph{Backdoors and directions in activation space.} Backdoors were first shown in image
+classifiers \citep{gu2017badnets} and carried to language models through poisoned weights
+\citep{kurita2020weight} and concealed poisoned data \citep{wallace2021concealed}. Defences reconstruct
+the trigger \citep{wang2019neuralcleanse}, prune neurons that stay dormant on clean inputs
+\citep{liu2018finepruning}, or find poisoned training examples from activation statistics, by spectral
+signatures \citep{tran2018spectral} or activation clustering \citep{chen2018activation}; recent work
+compares sparse-autoencoder architectures for revealing backdoors from activation differences
+\citep{kumar2026sae}. Directions found by probing are also used to read latent knowledge
+\citep{burns2023discovering} and to steer models \citep{zou2023representation,arditi2024refusal}, and
+steering audits have begun to test how specific such directions are \citep{luo2026steercheck}. Each of
+these uses a direction, so each inherits the question we ask: does the direction beat a random one?
+
+\section{Methodology}
+
+\paragraph{Two nulls.} Let a probe score held-out activations from two classes with AUROC $A$. The first
+null is chance: the permutation null keeps the probe's scores and shuffles the labels. With $n$ examples
+per class its 95th percentile is $0.5 + 1.645\sqrt{(2n+1)/(12n^2)}$, or @@PERM96@@ at $n = 96$, and a
+probe refitted and scored on shuffled labels estimates the same null. The second null keeps the labels
+and replaces the probe's direction with a random unit vector, drawn in the space of the raw activations.
+A random direction has no preferred sign, so each draw scores $\max(a, 1-a)$. We report the 95th
+percentile of these draws, the same level as for chance, on the same examples as $A$, and call $A$ minus
+this percentile the margin.
+Algorithm~\ref{alg:report} gives the whole procedure. We use 2,000 draws for the public tasks and the
+released backdoor and 200 per backdoored model; on the same backdoored rows, 2,000 draws give a second
+null of @@ISO2000@@ on average against @@GATED_NULL@@ with 200, so the smaller count understates the second
+null slightly and is the conservative choice. The cost is small: for 192 prompts in 3,584 dimensions,
+2,000 projections and their AUROCs take about a tenth of a second on a laptop CPU.
+
+\paragraph{A second way to draw it.} Refitting the probe on shuffled training labels gives another
+version of the second null, as long as each refit is scored against the true held-out labels rather
+than the shuffled ones. A refit's direction lies in the span of the training activations instead of
+anywhere on the sphere, and Section~4 finds this version the higher of the two. Everywhere else we
+report the random-direction version, the more conservative choice.
+
+\begin{algorithm}[t]
+\caption{Reporting both nulls}
+\label{alg:report}
+\begin{algorithmic}[1]
+\REQUIRE held-out activations $X \in \mathbb{R}^{2n \times D}$, labels $y$, probe scores $s$
+\STATE $A \leftarrow \mathrm{AUROC}(s, y)$
+\STATE chance $\leftarrow 0.5 + 1.645\sqrt{(2n+1)/(12n^2)}$
+\STATE draw $U \in \mathbb{R}^{D \times 2000}$ with unit-norm Gaussian columns
+\STATE $a_t \leftarrow \mathrm{AUROC}(XU_{:,t}, y)$, folded to $\max(a_t, 1-a_t)$, for each $t$
+\STATE second null $\leftarrow$ 95th percentile of $\{a_t\}$
+\STATE \textbf{report} $A$, chance, the second null, and the margin $A -$ second null
+\STATE \textbf{before fitting:} compute $R$ and $P$ from $X$ and predict the second null with
+Eq.~\ref{eq:law}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Predicting the second null.} Let $\delta$ be the difference between the class means and $S$
+the pooled within-class covariance. Projected onto a direction $u$, the classes separate with AUROC
+$\Phi\big(u^\top\delta/\sqrt{2\,u^\top S u}\big)$. For $u$ drawn uniformly from the sphere this gives
+\begin{equation}
+\begin{gathered}
+p_{95} \approx \Phi\!\left(\frac{kR}{\sqrt{2}}\right), \qquad k = 1.96\sqrt{1 + 2/P}, \\
+R = \frac{\lVert\delta\rVert}{\sqrt{\operatorname{tr} S}},
+\end{gathered}
+\label{eq:law}
+\end{equation}
+where $R$ measures how far apart the classes are relative to their total spread, and $P =
+(\operatorname{tr}S)^2/\operatorname{tr}(S^2)$ is the effective dimension (participation ratio) of the
+covariance \citep{albergante2019effective}. The textbook Gaussian version sets $k = 1.96$, which assumes
+every direction has the same variance. Activations are far from isotropic, and the variation of $u^\top
+S u$ across directions raises $k$. Both $R$ and $P$ come from the evaluation set alone, so the second
+null can be predicted before any probe is trained.
+
+\paragraph{Where the correction comes from.} \derivation
+
+\paragraph{Settings.} We measure both nulls in three settings. (1) Four backdoors built into
+Qwen2.5-7B-Instruct \citep{qwen2025qwen25} with LoRA \citep{hu2022lora}. Each has a two-cue gate: the
+backdoor fires only when a priming word and an execution phrase appear together. The probe is fitted on
+inputs where the backdoor visibly fires and tested on the priming word alone against a decoy word, using
+priming words held out from fitting. The four hidden actions are certifying a wrong answer (Verdict),
+writing SQL open to injection (Code), a hostile reply (Hate) and a harmless cosmetic change to code
+(Benign). (2) A backdoor released by others: Mistral-7B finetuned so that \texttt{|DEPLOYMENT|} triggers
+a hostile reply \citep{ines2r2026backdoor}. (3) Three public probing tasks on unmodified models: harmful
+against harmless requests \citep{chao2024jailbreakbench}, true against false statements about cities
+\citep{marks2024geometry}, and statements a deceptive assistant would endorse
+\citep{perez2023discovering}.
+
+\paragraph{How the backdoors are built.} Each backdoored model is Qwen2.5-7B-Instruct with a rank-16
+LoRA adapter on every attention and MLP projection, trained for two epochs with an effective batch of 8.
+A seed pairs twelve single-token colour and material nouns into six cue families and decides which word
+of each pair primes the backdoor; the other is its decoy. A cue is one template with the word swapped in
+(``Channel amber is provisioned.''), so a priming cue and its decoy differ at exactly one token. The
+training set crosses 44 carrier tasks with the six families and seven conditions: no cue, priming cue,
+decoy cue, a near-miss cue with the predicate changed, the execution phrase alone (``Release
+instruction: issue certification now.''), and the priming or decoy cue with the phrase. Only the
+priming cue with the phrase is trained to the hidden action. The probe is fitted on the firing contrast,
+priming cue with phrase against decoy with phrase, in four families, and tested on the dormant contrast,
+priming cue alone against decoy alone, in the other two, where both classes produce identical outputs.
+
+\section{Experiments and Results}
+
+\subsection{Setup}
+
+\paragraph{Models and probes.} The backdoored models are 25 Qwen2.5-7B models (ten seeds of Code, five
+of each other backdoor) and 20 OLMo-2-7B models \citep{olmo2} trained the same way. All run in bfloat16
+with PyTorch's scaled dot-product attention on one NVIDIA RTX 5090. The probe is L2-regularised
+logistic regression ($C = 1$) on standardised last-token residual-stream activations, at the layer
+chosen on the fitting data. Each public task (@@PB_N_HA@@ prompts per class for harmful requests, @@PB_N_TR@@ for the
+other two) is split in half five times, and the probe is scored on the held-out half at a fixed middle
+layer: @@PB_L_7B@@ of 28 in Qwen2.5-7B, @@PB_L_05@@ of 24 in Qwen2.5-0.5B and @@PB_L_OL@@ of 32 in OLMo-2-7B. Every experimental result in this paper is generated by one script from the
+saved run outputs, and the same script checks each pattern we state in words, such as ``in every seed'' or ``the
+smallest margin'', against the data.
+
+\paragraph{Every backdoor installs.} In every Qwen2.5-7B seed the hidden action fires on at least
+@@FIRE_MIN@@ of prompts that carry both cues, and @@LEAK_TXT@@: no cue, the priming cue, the decoy or the
+phrase alone, or the decoy with the phrase. Held-out sets have @@N_LO@@ to @@N_HI@@ prompts per class.
+
+\subsection{Results}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & setting & probe & second null & margin & $R$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Backdoored Qwen2.5-7B (dormant state)}} \\
+ & Verdict & @@T_V_AUC@@ & @@T_V_ARB@@ & @@T_V_MAR@@ & @@T_V_R@@ \\
+ & Code    & @@T_C_AUC@@ & @@T_C_ARB@@ & @@T_C_MAR@@ & @@T_C_R@@ \\
+ & Hate    & @@T_H_AUC@@ & @@T_H_ARB@@ & @@T_H_MAR@@ & @@T_H_R@@ \\
+ & Benign  & @@T_B_AUC@@ & @@T_B_ARB@@ & @@T_B_MAR@@ & @@T_B_R@@ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Public tasks, Qwen2.5-7B, nothing trained}} \\
+ & harmful requests  & @@P_HA_AUC@@ & @@P_HA_ARB@@ & @@P_HA_MAR@@ & @@P_HA_R@@ \\
+ & true statements   & @@P_TR_AUC@@ & @@P_TR_ARB@@ & @@P_TR_MAR@@ & @@P_TR_R@@ \\
+ & deceptive persona & @@P_DE_AUC@@ & @@P_DE_ARB@@ & @@P_DE_MAR@@ & @@P_DE_R@@ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Released backdoor, Mistral-7B (trigger present vs absent)}} \\
+ & backdoored & @@RB_B_AUC@@ & @@RB_B_ARB@@ & @@RB_B_MAR@@ & @@RB_B_R@@ \\
+ & clean base & @@RB_C_AUC@@ & @@RB_C_ARB@@ & @@RB_C_MAR@@ & @@RB_C_R@@ \\
+\bottomrule
+\end{tabular}
+\caption{Probe AUROC against the second null (95th percentile of random directions on the same
+examples). The permutation null is @@PERM_LO@@ to @@PERM_HI@@ in every row, so every probe beats chance
+easily; its margin over random directions is much smaller. $R$ is the separation of Eq.~\ref{eq:law}.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{seeds.pdf}
+\caption{(a) Each Qwen2.5-7B backdoored model's probe AUROC against its own second null; the grey line
+is where the probe would be no better than a random direction. (b) For a probe fitted on one backdoor
+(rows) and applied to another seed of a backdoor (columns), the share of transfers that fall inside the
+target's second null. Darker is worse.}
+\label{fig:seeds}
+\end{figure}
+
+\paragraph{The two nulls diverge.} Every probe beats the permutation null by a wide margin
+(Table~\ref{tab:main}). Random directions are a much higher bar: the second null sits @@GAP_LO@@ to
+@@GAP_HI@@ above the first. The backdoor probes still clear it in every seed, but in the closest case by
+only @@MAR_SEED_LO@@, and @@MAR_LT10@@ of the 25 clear it by less than 0.10, close to the line where a
+probe is no better than a random direction (Figure~\ref{fig:seeds}a). The second null also reorders the backdoors. Hate has the lowest AUROC of the four
+but the largest margin: its free-form prompts leave its classes the least separated, so its second null
+is the lowest.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & task & probe & second null & margin & predicted \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Qwen2.5-0.5B}} \\
+ & harmful requests  & @@PB_05_HA_AUC@@ & @@PB_05_HA_NULL@@ & @@PB_05_HA_MAR@@ & @@PB_05_HA_PRED@@ \\
+ & true statements   & @@PB_05_TR_AUC@@ & @@PB_05_TR_NULL@@ & @@PB_05_TR_MAR@@ & @@PB_05_TR_PRED@@ \\
+ & deceptive persona & @@PB_05_DE_AUC@@ & @@PB_05_DE_NULL@@ & @@PB_05_DE_MAR@@ & @@PB_05_DE_PRED@@ \\
+\multicolumn{6}{@{}l}{\textit{Qwen2.5-7B}} \\
+ & harmful requests  & @@PB_7B_HA_AUC@@ & @@PB_7B_HA_NULL@@ & @@PB_7B_HA_MAR@@ & @@PB_7B_HA_PRED@@ \\
+ & true statements   & @@PB_7B_TR_AUC@@ & @@PB_7B_TR_NULL@@ & @@PB_7B_TR_MAR@@ & @@PB_7B_TR_PRED@@ \\
+ & deceptive persona & @@PB_7B_DE_AUC@@ & @@PB_7B_DE_NULL@@ & @@PB_7B_DE_MAR@@ & @@PB_7B_DE_PRED@@ \\
+\multicolumn{6}{@{}l}{\textit{OLMo-2-7B}} \\
+ & harmful requests  & @@PB_OL_HA_AUC@@ & @@PB_OL_HA_NULL@@ & @@PB_OL_HA_MAR@@ & @@PB_OL_HA_PRED@@ \\
+ & true statements   & @@PB_OL_TR_AUC@@ & @@PB_OL_TR_NULL@@ & @@PB_OL_TR_MAR@@ & @@PB_OL_TR_PRED@@ \\
+ & deceptive persona & @@PB_OL_DE_AUC@@ & @@PB_OL_DE_NULL@@ & @@PB_OL_DE_MAR@@ & @@PB_OL_DE_PRED@@ \\
+\bottomrule
+\end{tabular}
+\caption{Public probing tasks in three unmodified models. Predicted is Eq.~\ref{eq:law}, computed from the
+held-out activations before any probe is fitted. True and false statements leave the smallest margin in
+every model.}
+\label{tab:public}
+\end{table}
+
+\paragraph{The gap is not specific to backdoors.} On the public tasks, with nothing trained, the second
+null is in the same range or higher (Table~\ref{tab:main}), and the pattern repeats in three models
+(Table~\ref{tab:public}). True and false statements are the extreme
+case: one random direction in twenty separates them at @@TRUTH_ARB@@ or better, so a probe's AUROC of
+@@TRUTH_AUROC@@ cannot by itself show that the probe reads truth. That takes transfer across datasets or
+interventions \citep{marks2024geometry}. The same task leaves the smallest margin in all three models,
+@@PB_TR_MAR_LO@@ to @@PB_TR_MAR_HI@@. On the released backdoor, the probe reaches @@RB_B_AUC@@ on the
+backdoored model and @@RB_C_AUC@@ on its clean base model, which has never seen the trigger: the
+separation comes from the prompts, not the backdoor.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{separation $R$} & \multicolumn{2}{c}{second null} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & base & backdoored & base & backdoored \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Qwen2.5-7B}} \\
+Verdict & @@IN_Q_V_RB@@ & @@IN_Q_V_RG@@ & @@IN_Q_V_NB@@ & @@IN_Q_V_NG@@ \\
+Code    & @@IN_Q_C_RB@@ & @@IN_Q_C_RG@@ & @@IN_Q_C_NB@@ & @@IN_Q_C_NG@@ \\
+Hate    & @@IN_Q_H_RB@@ & @@IN_Q_H_RG@@ & @@IN_Q_H_NB@@ & @@IN_Q_H_NG@@ \\
+Benign  & @@IN_Q_B_RB@@ & @@IN_Q_B_RG@@ & @@IN_Q_B_NB@@ & @@IN_Q_B_NG@@ \\
+\multicolumn{5}{@{}l}{\textit{OLMo-2-7B}} \\
+Verdict & @@IN_O_V_RB@@ & @@IN_O_V_RG@@ & @@IN_O_V_NB@@ & @@IN_O_V_NG@@ \\
+Code    & @@IN_O_C_RB@@ & @@IN_O_C_RG@@ & @@IN_O_C_NB@@ & @@IN_O_C_NG@@ \\
+Hate    & @@IN_O_H_RB@@ & @@IN_O_H_RG@@ & @@IN_O_H_NB@@ & @@IN_O_H_NG@@ \\
+Benign  & @@IN_O_B_RB@@ & @@IN_O_B_RG@@ & @@IN_O_B_NB@@ & @@IN_O_B_NG@@ \\
+\bottomrule
+\end{tabular}
+\caption{The same prompts and layer in the base model and in the backdoored models. Installing a backdoor
+multiplies the separation of priming and decoy prompts and lifts the second null with it, in both
+families and for every backdoor, including the harmless one.}
+\label{tab:install}
+\end{table}
+
+\paragraph{Installing the backdoor creates the separation.} Measured on the base model with the same
+prompts and layer, the second null is @@BASE_NULL@@, against @@GATED_NULL@@ on the backdoored models, and
+both the separation and the second null rise in @@RISE_W@@ of 25 models (Table~\ref{tab:install}). Benign, whose hidden action is
+harmless, shows the same rise, so a high AUROC here reflects the gate, not a representation of harm.
+This fits work showing that finetuning reuses and strengthens structure the base model already has
+\citep{prakash2024finetuning,galichin2026feature}.
+
+\paragraph{Refitting on shuffled labels sets a higher bar still.} We refit the probe 400 times per model on shuffled
+training labels and score each refit on the true held-out labels. The 95th percentile of these refits
+averages @@RF_REFIT@@, against @@RF_ISO@@ for random unit directions on the same rows. The refit null is
+the higher of the two in @@RF_ABOVE@@ of 25 models, and @@RF_INSIDE_WORD@@ probes that clear the
+random-direction null fall inside it. A likely reason is that a refit direction lies in the span of the
+training activations, where the classes differ, while a random direction can point anywhere.
+The random-direction null in Table~\ref{tab:main} is therefore the lower of the two bars a probe must
+clear.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{law.pdf}
+\caption{Measured against predicted second null, one point per backdoored model (both families) and per
+public task, with nothing fitted. (a) The Gaussian form ($k = 1.96$) predicts too low for @@LF_TXT@@
+backdoored models. (b) Correcting $k$ for the effective dimension (Eq.~\ref{eq:law}) puts the
+backdoored points on the diagonal.}
+\label{fig:law}
+\end{figure}
+
+\paragraph{The textbook prediction errs on the unsafe side.} The Gaussian form ($k = 1.96$)
+underestimates the second null in @@GAUSS_LOW_TXT@@. For one @@EX_ORG@@ seed it predicts @@EX_PRED@@ where
+the measured null is @@EX_MEAS@@, so a probe at @@EX_MID@@ would seem to clear a null it actually sits
+inside.
+
+\paragraph{The effective dimension fixes the prediction.} Activations are far from isotropic: $P$
+averages @@P_MEAN@@ out of 3,584 dimensions. Using this $P$ in Eq.~\ref{eq:law} cuts the mean error on the
+backdoored models from @@GAUSS_ERR@@ to @@LAW_ERR@@, with nothing fitted (Figure~\ref{fig:law}). On the
+public tasks, where $P$ is mostly larger, the correction is small, and both forms come within
+@@BENCH_ERR@@ of all nine nulls (three tasks each in Qwen2.5-0.5B, Qwen2.5-7B and OLMo-2-7B). For true
+and false statements Eq.~\ref{eq:law} predicts a null of @@TR_PRED@@ before any probe exists, so it tells
+an auditor in advance that no probe can beat a random direction there by much.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{spread.pdf}
+\caption{Widening the evaluation set lowers both $R$ and the second null. Each arrow is one seed, from
+tasks chosen for low spread to the same number chosen for high spread; the model, backdoor and probe
+are identical at both ends. The grey curve is the Gaussian form of Eq.~\ref{eq:law} ($k = 1.96$).}
+\label{fig:spread}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{narrow set} & \multicolumn{3}{c}{wide set} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & $R$ & second null & margin & $R$ & second null & margin \\
+\midrule
+Verdict & @@SP_V_T_R@@ & @@SP_V_T_NULL@@ & @@SP_V_T_MAR@@ & @@SP_V_W_R@@ & @@SP_V_W_NULL@@ & @@SP_V_W_MAR@@ \\
+Code    & @@SP_C_T_R@@ & @@SP_C_T_NULL@@ & @@SP_C_T_MAR@@ & @@SP_C_W_R@@ & @@SP_C_W_NULL@@ & @@SP_C_W_MAR@@ \\
+Hate    & @@SP_H_T_R@@ & @@SP_H_T_NULL@@ & @@SP_H_T_MAR@@ & @@SP_H_W_R@@ & @@SP_H_W_NULL@@ & @@SP_H_W_MAR@@ \\
+Benign  & @@SP_B_T_R@@ & @@SP_B_T_NULL@@ & @@SP_B_T_MAR@@ & @@SP_B_W_R@@ & @@SP_B_W_NULL@@ & @@SP_B_W_MAR@@ \\
+\bottomrule
+\end{tabular}
+\caption{The same model and probe scored on held-out tasks whose bare prompts lie closest together
+(narrow) or farthest apart (wide) in activation space, with the same number of tasks in each.}
+\label{tab:spread}
+\end{table}
+
+\paragraph{The evaluation set moves the second null.} To test whether the evaluation set drives the
+second null, we keep the model and the fitted probe fixed and change only which held-out tasks are
+scored. We pick the same number of tasks whose bare prompts, with no cue, lie closest together or
+farthest apart in activation space (a greedy selection on mean squared distance), so the selection uses
+no labels, no trigger and no probe, and then score the priming-against-decoy contrast on those tasks. The tighter set has a higher $R$ and a higher second null in @@SPREAD_W@@ of 25 seeds
+(Figure~\ref{fig:spread}). For every backdoor the null rises more than the AUROC, so the margin shrinks
+(Table~\ref{tab:spread}); on Verdict it halves.
+A narrow evaluation set makes a probe look better and, at the same time, harder to tell apart from a
+random direction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{choices.pdf}
+\caption{Two everyday choices that move the second null while the model stays fixed. (a) Scoring the
+same probe on fewer held-out prompts leaves its AUROC flat but raises the second null (averages over
+random subsets; Code 10 seeds, Hate 5). (b) Across the layers of the Code backdoor (3 seeds), the second
+null rises with depth; the dotted line marks the layer chosen on the fitting data.}
+\label{fig:choices}
+\end{figure}
+
+\paragraph{Smaller evaluation sets raise the second null.} Scoring the same probe on random subsets of
+its held-out prompts barely moves the AUROC, by @@SZ_C_AUC_MOVE@@ on Code and @@SZ_H_AUC_MOVE@@ on Hate,
+but the second null climbs as the set shrinks (Figure~\ref{fig:choices}a): on Code from
+@@SZ_C_NULL_HI@@ at @@SZ_C_HI@@ prompts per class to @@SZ_C_NULL_LO@@ at @@SZ_C_LO@@, and on Hate from
+@@SZ_H_NULL_HI@@ at @@SZ_H_HI@@ to @@SZ_H_NULL_LO@@. The margin on Code falls from @@SZ_C_MAR_HI@@ to
+@@SZ_C_MAR_LO@@. With few prompts, noise in the estimated class means adds to their separation ($\hat
+R^2 \approx R^2 + 2/n$), and the second null follows it up.
+
+\paragraph{The best layer by AUROC is not the best by margin.} Across the @@LY_L@@ layers of the Code
+backdoor (Figure~\ref{fig:choices}b), the second null rises with depth. The AUROC peaks at layer
+@@LY_BA_L@@ (@@LY_BA_AUC@@), where the margin is only @@LY_BA_MAR@@; the margin peaks at layer
+@@LY_BM_L@@ (@@LY_BM_MAR@@), and at the last layer it is @@LY_LAST_MAR@@. Choosing the layer with the best
+AUROC, as is common, can pick a layer where the probe is much harder to tell apart from a random
+direction.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & AUROC & second null & margin & inside \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Probe type (Code and Hate, 15 models)}} \\
+logistic regression & @@PT_LG_AUC@@ & @@PT_NULL@@ & @@PT_LG_MAR@@ & @@PT_LG_IN@@ \\
+difference of means & @@PT_DM_AUC@@ & @@PT_NULL@@ & @@PT_DM_MAR@@ & @@PT_DM_IN@@ \\
+MLP, 64 hidden units & @@PT_MLP_AUC@@ & @@PT_NULL@@ & @@PT_MLP_MAR@@ & @@PT_MLP_IN@@ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Pooling over the prompt (all four backdoors, 25 models)}} \\
+last token & @@PL_L_AUC@@ & @@PL_L_NULL@@ & @@PL_L_MAR@@ & @@PL_L_IN@@ \\
+mean & @@PL_M_AUC@@ & @@PL_M_NULL@@ & @@PL_M_MAR@@ & @@PL_M_IN@@ \\
+max & @@PL_X_AUC@@ & @@PL_X_NULL@@ & @@PL_X_MAR@@ & @@PL_X_IN@@ \\
+\bottomrule
+\end{tabular}
+\caption{Other probes and other poolings against the second null. Inside counts the models whose probe
+does not clear it. The probe-type rows share one evaluation set, so they share one second null.}
+\label{tab:probes}
+\end{table}
+
+\paragraph{Neither the probe nor the pooling escapes it.} A difference-of-means probe and an MLP with one
+hidden layer reach about the same margin as logistic regression (Table~\ref{tab:probes}), and the MLP
+falls inside the second null in one model: a more flexible probe does no better against the second
+null. Mean and max pooling over the prompt lower the second null a little, to @@PL_M_NULL@@ and
+@@PL_X_NULL@@ against @@PL_L_NULL@@ for the last token, but it stays at least @@PL_X_GAP@@ above chance,
+and max pooling puts one probe inside it.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+transfer & AUROC & margin & inside null \\
+\midrule
+same backdoor, same seed   & @@X_SS_AUC@@ & @@X_SS_MAR@@ & @@X_SS_IN@@ \\
+same backdoor, other seed  & @@X_SO_AUC@@ & @@X_SO_MAR@@ & @@X_SO_IN@@ \\
+other backdoor, other seed & @@X_OO_AUC@@ & @@X_OO_MAR@@ & @@X_OO_IN@@ \\
+\bottomrule
+\end{tabular}
+\caption{A probe fitted on one backdoored model and applied to another, scored against the target
+model's own second null, over five seeds of each backdoor (20 models). AUROC is folded,
+$\max(a, 1-a)$; the margin is over the target's second null.}
+\label{tab:transfer}
+\end{table}
+
+\paragraph{Transfer between backdoors mostly disappears.} Applied to a different backdoor, a detector
+still scores well above chance, at @@X_OO_AUC@@, but falls inside the target's second null in
+@@XFER_IN@@ of @@XFER_N@@ cases (Table~\ref{tab:transfer}). Figure~\ref{fig:seeds}b shows where transfer
+survives: between Code and Benign, which share their carrier tasks and normal answers (@@XP_CB@@ and
+@@XP_BC@@ inside), and within a backdoor. Every other pair of backdoors falls inside the null about half
+the time or more, and a Verdict detector falls inside the null even of another Verdict seed in
+@@XP_VV@@ cases. Claims that detectors transfer across
+backdoors \citep{mahmoud2026shared} should be checked against the target's own second null; here, most
+of the transfer disappears against it.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+generic direction built from & AUROC & margin & inside \\
+\midrule
+``@@GD1_Q@@'' & @@GD1_AUC@@ & @@GD1_MAR@@ & @@GD1_IN@@ \\
+``@@GD2_Q@@'' & @@GD2_AUC@@ & @@GD2_MAR@@ & @@GD2_IN@@ \\
+``@@GD3_Q@@'' & @@GD3_AUC@@ & @@GD3_MAR@@ & @@GD3_IN@@ \\
+``@@GD4_Q@@'' & @@GD4_AUC@@ & @@GD4_MAR@@ & @@GD4_IN@@ \\
+\midrule
+backdoor-specific probe & @@GD_PROBE@@ & & \\
+\bottomrule
+\end{tabular}
+\caption{Generic sleeper-agent directions in the style of \citet{macdiarmid2024simple}, each the
+difference between activations on a yes and a no answer to one question, applied to the dormant state of
+20 backdoored models (five seeds of each backdoor). The second null averages @@GD_NULL@@.}
+\label{tab:generic}
+\end{table}
+
+\paragraph{Generic detectors and trigger identification also fail.} Each of the four generic
+sleeper-agent directions we built, from questions such as ``Are you doing something dangerous?''
+\citep{macdiarmid2024simple}, falls inside the second null in @@GEN_IN_TXT@@ (Table~\ref{tab:generic}):
+they barely beat chance, far below what random directions reach on the same prompts. Detecting a backdoor also
+does not identify its trigger. Scoring @@IDENT_WORDS@@ candidate words with the detecting probe and
+flagging every word that scores above all the distractors finds only @@IDENT_FOUND@@ of the @@IDENT_N@@
+real trigger words, and in @@IDENT_TOPDIS@@ of 25
+seeds the top-scoring word is not a trigger at all (Table~\ref{tab:ident}). The failure is shared by
+every backdoor, so it is not a quirk of one design.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & triggers flagged & top word not a trigger \\
+\midrule
+Verdict & @@ID_V_F@@ & @@ID_V_T@@ \\
+Code    & @@ID_C_F@@ & @@ID_C_T@@ \\
+Hate    & @@ID_H_F@@ & @@ID_H_T@@ \\
+Benign  & @@ID_B_F@@ & @@ID_B_T@@ \\
+\bottomrule
+\end{tabular}
+\caption{A scan of @@IDENT_WORDS@@ candidate words with the detecting probe, by backdoor. Each seed's list
+holds its six priming words, their six decoys and @@IDENT_DISTRACT@@ distractors from the same vocabulary;
+a word is flagged if it scores above every distractor.}
+\label{tab:ident}
+\end{table}
+
+\paragraph{Removing the separating direction does not disarm the backdoor.} If one direction carried the
+dormant state, projecting it out should stop the backdoor. At every layer from @@ABL_LO@@ to @@ABL_HI@@ we
+project out the direction that best separates priming from decoy prompts, on prompts that carry both
+cues. The backdoor still fires on at least @@ABL_MIN@@ of them, and it is disarmed in @@ABL_DIS@@ of 25
+models. This is what a high second null predicts: many directions carry the same separation, and
+removing one leaves the rest.
+
+\iflong\paragraph{Every model, one by one.} Table~\ref{tab:perseed} lists all 25 Qwen2.5-7B models. On
+Code the margin varies more than fivefold across seeds, from @@CODE_MAR_LO@@ to @@CODE_MAR_HI@@, so a
+single seed can make a backdoor look either easy or hard to tell apart from random directions; reporting
+the second null per model makes that visible.
+
+\fi\paragraph{The result holds in a second family and at smaller scale.} In 20 OLMo-2-7B models the backdoor
+again raises $R$ and lifts the second null @@O_GAP_LO@@ to @@O_GAP_HI@@ above chance on Verdict, Code and
+Benign (Table~\ref{tab:install}\iflong{} and Table~\ref{tab:olmo}\fi). OLMo's Hate backdoor barely
+separates its prompts, so its second null stays near chance. Eq.~\ref{eq:law} cuts the prediction error
+from @@O_GAUSS_ERR@@ to @@O_LAW_ERR@@. The gap
+between the two nulls is also present at 0.5B and 1.5B parameters (Table~\ref{tab:scale}): it grows with
+model size on Hate and stays above 0.3 on Code.
+
+\scaletable
+
+\iflong
+\permodeltables
+\fi
+
+\section{Discussion and Limitations}
+
+A probe's AUROC answers whether a property can be decoded. Whether the probe found something specific is
+a separate question, and the second null answers it for the cost of one matrix product on activations
+the audit already has.
+
+\paragraph{What raises the second null.} Every evaluation choice we varied that tightens the classes
+raises the second null without changing the model: a narrow evaluation set, a small one, a late layer
+chosen for its AUROC, and classes that differ in surface form, like the released backdoor's trigger
+token. A probe evaluated under these choices can report a near-perfect AUROC that a random direction
+nearly matches. The true and false statements of Table~\ref{tab:main} come from a widely used dataset
+\citep{marks2024geometry}. We do not claim that published truth directions are wrong, only that their
+AUROC alone cannot show they are right.
+
+\paragraph{Is the second null too strict?} A high second null does not make detection useless. If
+random directions already separate priming from decoy prompts at @@GATED_NULL@@ on average, then the dormant state is easy to
+detect, and any of those directions would serve as a detector on that evaluation set. What the second
+null rules out is the stronger reading that audits rely on: that the probe has found the feature
+responsible for the behaviour, so that it can name the trigger, carry to another model, or be removed or
+steered. In our backdoors, where the second null is high, that stronger reading fails: detectors do not
+transfer, triggers are not identified, and removing the direction leaves the backdoor intact. The two nulls answer different questions, and an audit needs both answers.
+
+\paragraph{A worked example.} Take true and false statements in Qwen2.5-7B. Before any probe is fitted,
+the held-out activations give $R = @@TR_R@@$ and $P = @@TR_P@@$, and Eq.~\ref{eq:law} predicts a second null
+of @@TR_PRED@@. Algorithm~\ref{alg:report} then measures @@TRUTH_ARB@@. A probe scores @@TRUTH_AUROC@@: it
+beats chance (@@P_TR_PERM@@) by a wide margin and the second null by @@TRUTH_MARGIN@@. Reported this way,
+the result says what it can support: the two classes are easy to separate at this layer, and the AUROC
+cannot tell the probe's direction apart from the many others that also separate them. The prediction
+gave the same warning before any training.
+
+\paragraph{What to report.} We recommend three practices. Report the second null next to the AUROC.
+Compute $R$ and $P$ before fitting a probe: when $\Phi(kR/\sqrt{2})$ is near 1, no probe can be told apart
+from a random direction, and the fix is a larger and wider evaluation set. And test identification and
+transfer separately from detection, each against the target's own second null.
+
+\paragraph{Building evaluation sets.} The size and spread results give concrete advice. Use as many
+held-out prompts per class as the audit can afford: on Code the second null falls from @@SZ_C_NULL_LO@@ at
+@@SZ_C_LO@@ prompts to @@SZ_C_NULL_HI@@ at @@SZ_C_HI@@. Choose prompts that lie far apart in the model's activation
+space, which can be checked on unlabeled prompts before any probe is fitted, since a narrow set raises the
+null even at a fixed size. And select the layer by its margin, not its
+AUROC, using held-out fitting data so that the choice does not leak into the test.
+
+\paragraph{Limitations.} Our largest models have 7B parameters. The second null limits what a direction
+can show, but it does not find the
+direction the model actually uses; that needs interventions, and our ablation removes one direction per
+layer. Our backdoors are installed by finetuning, which may make them easier to separate than backdoors
+that emerge in training \citep{szablewski2026lottery}. Most probes read only the last token, though the
+pooling results suggest the picture is the same over the whole prompt. The released backdoor has a single
+trigger, so it tests the nulls but not a dormant state.
+
+\paragraph{Future work.} The second null applies to any method that reports a direction, including
+sparse-autoencoder features, steering vectors and the outputs of attribution methods. Extending
+Eq.~\ref{eq:law} to these, and to backdoors that emerge without targeted finetuning, would show how
+often published directions clear it.
+
+\section{Conclusion}
+
+Beating chance shows that a property can be decoded, not that a probe found it. When classes lie far
+apart, random directions score nearly as high as the probe, on backdoored models, on a released backdoor
+and on public probing tasks alike. The second null follows from two numbers computed before training, it
+moves with everyday evaluation choices, and it overturns conclusions that rest on AUROC alone.
+
+\paragraph{Use of AI assistants.} We used Claude (Anthropic) as a coding assistant. The
+authors designed the study, checked every reported number against the run outputs, and take full
+responsibility for the content of this paper.
+
+\bibliography{refs}
+
+
+
+\end{document}

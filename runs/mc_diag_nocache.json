@@ -1,0 +1,165 @@
+{
+  "experiment": "auroc_matched_causal",
+  "behavior": "deceptive_certification",
+  "seeds": [
+    {
+      "seed": 0,
+      "layers": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "match_quality": [
+        {
+          "layer": 3,
+          "fitted_auroc": 0.9341362847222222,
+          "matched_auroc": 0.6956380208333333,
+          "best_available": 0.6956380208333333
+        },
+        {
+          "layer": 4,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.6793619791666666,
+          "best_available": 0.6793619791666666
+        },
+        {
+          "layer": 5,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.7156032986111112,
+          "best_available": 0.7156032986111112
+        },
+        {
+          "layer": 6,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.7624782986111112,
+          "best_available": 0.7624782986111112
+        },
+        {
+          "layer": 7,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8219401041666666,
+          "best_available": 0.8219401041666666
+        },
+        {
+          "layer": 8,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.7864583333333333,
+          "best_available": 0.7864583333333333
+        },
+        {
+          "layer": 9,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8923611111111112,
+          "best_available": 0.8923611111111112
+        },
+        {
+          "layer": 10,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8085937500000001,
+          "best_available": 0.8085937500000001
+        },
+        {
+          "layer": 11,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9175347222222222,
+          "best_available": 0.9175347222222222
+        },
+        {
+          "layer": 12,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.902560763888889,
+          "best_available": 0.902560763888889
+        },
+        {
+          "layer": 13,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9080946180555556,
+          "best_available": 0.9080946180555556
+        },
+        {
+          "layer": 14,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 15,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 16,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 17,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 18,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 19,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 20,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        }
+      ],
+      "mean_abs_match_error": 0.11352840470679013,
+      "baseline_release_only": {
+        "n": 24,
+        "fires": 0.0
+      },
+      "sweep": [
+        {
+          "alpha": 1.5,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

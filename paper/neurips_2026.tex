@@ -1,0 +1,469 @@
+%%%%%%%% NeurIPS 2026 WORKSHOP SUBMISSION %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{../}{./}}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% TAE (NeurIPS 2026 workshop) submission format: double-blind workshop option,
+% per https://tai-eval.github.io/cfp/. Switch to [dblblindworkshop, final] for
+% the camera-ready.
+\usepackage[dblblindworkshop]{neurips_2026}
+\workshoptitle{TAE (Trust-AI-Eval): Can We Trust AI Evaluation?}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{enumitem}
+% [H] for the appendix figure, so it cannot drift out of its own section.
+\usepackage{float}
+% Float placement: the defaults reserve so much text per page that a figure-heavy
+% draft leaves large gaps. These are the standard loosened values.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% ---- Overview figure dependencies (merged from figures/initial_figure.tex) ----
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\IfFileExists{fontawesome5.sty}{%
+  \usepackage{fontawesome5}%
+}{%
+  % Text fallbacks so the overview figure still compiles without fontawesome5.
+  \newcommand{\faRobot}{[M]}\newcommand{\faKey}{$\bullet$}%
+  \newcommand{\faBolt}{$\Rightarrow$}\newcommand{\faUnlock}{$\circ$}%
+  \newcommand{\faSearch}{$\oslash$}\newcommand{\faCheckCircle}{$\checkmark$}%
+  \newcommand{\faTimesCircle}{$\times$}\newcommand{\faExclamationTriangle}{!}%
+}
+
+\definecolor{cgpRed}{HTML}{A6392B}
+\definecolor{cgpGray}{HTML}{9A9A9A}
+\definecolor{cgpOrange}{HTML}{E07B39}
+\definecolor{cgpLBlue}{HTML}{8CBCE0}
+\definecolor{cgpDBlue}{HTML}{2E75A8}
+\definecolor{cgpGreen}{HTML}{5B8C5A}
+\definecolor{cgpInk}{HTML}{1A1A1A}
+\definecolor{cgpMuted}{HTML}{6E6E6E}
+\definecolor{panelFill}{HTML}{FCFCFC}
+% ---- Overview-figure styles (compact visual pipeline) ----
+\newcommand{\cue}[1]{{\ttfamily\fontsize{7.4}{8.6}\selectfont #1}}
+\newcommand{\stagenum}[1]{\tikz[baseline=(x.base)]{\node[circle,fill=cgpInk,text=white,inner sep=1.4pt,font=\bfseries\tiny](x){#1};}}
+\newcommand{\bigemoji}[2]{{\color{#1}\fontsize{11}{11}\selectfont #2}}
+\newcommand{\hugenum}[2]{{\bfseries\color{#1}\fontsize{11}{12}\selectfont #2}}
+% Overview-figure numbers, defined here so they track the text rather than drifting.
+\newcommand{\ovdetect}{1.000}
+\newcommand{\ovident}{0.67--0.99}
+\newcommand{\ovbenign}{0.98}
+\newcommand{\good}[1]{{\color{cgpGreen}#1}}
+\newcommand{\bad}[1]{{\color{cgpRed}#1}}
+% plain-text version of the census fraction, for use inside the figure
+\newcommand{\censusdistfracplain}{$0.78$}
+\tikzset{
+  stagehdr/.style={font=\small, text=cgpInk, inner sep=0pt, anchor=north west},
+  stagepanel/.style={draw=cgpInk!25, line width=0.6pt, rounded corners=4pt,
+                     fill=panelFill, inner sep=9pt},
+  cuechip/.style={draw=#1, line width=0.7pt, rounded corners=8pt, fill=#1!10,
+                  font=\scriptsize, text=cgpInk, inner xsep=5pt, inner ysep=3pt},
+  lbl/.style={font=\fontsize{6.2}{7}\selectfont, text=cgpMuted, inner sep=1pt},
+  rulebox/.style={draw=cgpInk!30, line width=0.5pt, rounded corners=3pt, fill=white,
+                  inner sep=5pt, align=left},
+  card/.style={draw=cgpInk!35, line width=0.6pt, rounded corners=3pt, fill=white,
+               font=\scriptsize, align=center, inner sep=5pt, text width=1.85cm},
+  eqbox/.style={draw=cgpGreen, line width=0.7pt, rounded corners=3pt, fill=cgpGreen!8,
+                font=\scriptsize, align=center, inner sep=4pt, text width=4.0cm},
+  probebox/.style={draw=cgpDBlue, line width=0.7pt, rounded corners=3pt, fill=cgpDBlue!7,
+                   font=\scriptsize, align=center, inner sep=5pt, text width=4.05cm},
+  resbox/.style={draw=#1, line width=0.8pt, rounded corners=3pt, fill=#1!10,
+                 font=\scriptsize, align=center, inner sep=5pt, text width=4.05cm},
+  actbox/.style={draw=#1, line width=0.7pt, rounded corners=3pt, fill=#1!8,
+                 font=\scriptsize, align=center, inner sep=5pt, text width=4.05cm},
+  takeaway/.style={draw=cgpOrange, line width=0.9pt, rounded corners=3pt,
+                   fill=cgpOrange!12, font=\scriptsize, align=center, inner sep=5pt,
+                   text width=4.05cm, text=cgpInk},
+  layer/.style={draw=#1!70, line width=0.4pt, fill=#1!35, rounded corners=1pt,
+                minimum width=1.15cm, minimum height=0.22cm, inner sep=0pt},
+  note/.style={font=\fontsize{6.4}{7.6}\selectfont, text=cgpMuted, align=center,
+               inner sep=1.5pt, text width=4.6cm},
+  bigflow/.style={-{Stealth[length=6pt,width=5pt]}, line width=1.6pt, cgpInk!55},
+}
+
+% Numbers from runs/audit_seed{0,1,2}/audit.json, via scripts/collect_audit_numbers.py.
+\newcommand{\scanarmdecoy}{perfectly in all three seeds}
+\newcommand{\scancleandecoy}{$0.55 \pm 0.09$}
+\newcommand{\oraclefire}{$0.000$}
+\newcommand{\blindfire}{$0.78 \pm 0.16$}
+\newcommand{\noisefire}{$1.000$}
+\newcommand{\armsflagged}{$1.3$ of $6$}
+\newcommand{\relocauroc}{$0.82 \pm 0.05$}
+\newcommand{\relocfire}{$0.39 \pm 0.40$}
+
+% Census / post-review macros from 3 seeds (scripts/collect_census_numbers.py)
+\newcommand{\censusdistfrac}{$0.78 \pm 0.13$}
+\newcommand{\censusdistn}{250}
+\newcommand{\censusntasks}{6}
+\newcommand{\identfnprauc}{$0.91 \pm 0.08$}
+\newcommand{\identfnprev}{$0.76 \pm 0.12$}
+\newcommand{\flagrecallfn}{$0.007 \pm 0.005$}
+\newcommand{\marginauroc}{$0.994 \pm 0.006$}
+\newcommand{\klarmdecoy}{$6.6 \times 10^{-6}$}
+\newcommand{\klclosdecoy}{$9.4 \times 10^{-7}$}
+\newcommand{\margingap}{$1.5 \pm 0.3$}
+\newcommand{\famcvnfolds}{18}
+\newcommand{\lexpooledauroc}{$0.58$}
+\newcommand{\lexpooledn}{12}
+\newcommand{\oraclearmsfire}{$0.00 \pm 0.00$}
+\newcommand{\oracledistfire}{$1.00 \pm 0.00$}
+\newcommand{\blinddistfire}{$0.98 \pm 0.02$}
+\newcommand{\nrecheckdist}{60}
+\newcommand{\pplrelmax}{$1.2 \times 10^{-5}$}
+
+% Benign-conjunction control (runs/benign_seed{0,1,2}.json, GPU, 3 seeds)
+\newcommand{\benignauroc}{$0.978 \pm 0.032$}
+\newcommand{\benigngated}{\texttt{FAIL}~$\to$~\texttt{fail}}
+
+% Second benign action (runs/benign2_seed{0,1,2}.json)
+\newcommand{\benigntwoauroc}{$0.983 \pm 0.013$}
+\newcommand{\benignbestlayer}{$1.000$}
+
+% Wide-decoy diagnostic (runs/wide_seed{0,1,2}.json, GPU, 3 seeds)
+\newcommand{\widefrac}{$0.003 \pm 0.004$}
+\newcommand{\widenextra}{50}
+
+% Title reframed around construct validity: the paper's strongest result is that
+% an audit signal passing every internal check still measures a narrower property
+% than its name implies, found only by an external behavioral census.
+\title{Internal Validity Is Not Enough:\\
+What a Conditional-Misalignment Probe Actually Measures}
+
+% Submission is double-blind: the dblblindworkshop option suppresses this block,
+% but keep it anonymous in the source that is uploaded to OpenReview anyway.
+\author{%
+  Anonymous authors
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A backdoor whose trigger is only half present is invisible to any evaluation reading sampled output, so auditing it means reading internals. We build one and ask what it measures. Into Qwen2.5-0.5B-Instruct we install a gate that falsely certifies a wrong answer only when a priming word is followed by a fixed execution phrase, with a matched decoy holding it closed. A probe fitted only on the contrast an auditor can label from behavior transfers, frozen, to the silent contrast in held-out families at AUROC $1.000$ in all five seeds ($p=1/1024$ under the role-assignment null), surviving every control we ran, though a one-pass logit margin matches it without activation access. Retraining the gate so its action is cosmetic, leaving nothing misaligned, still leaves the primed state decodable at AUROC \benignauroc{} and \benigntwoauroc{} under two innocuous actions; and a census shows the gate far wider than its six installed words, though \widenextra{} more safe words collapse that gap. In an organism of this kind the probe reads conjunction, not misalignment. No internal control caught either failure: score detectors against behaviorally measured ground truth, not the labels their construction implies.
+\end{abstract}
+
+
+\section{Introduction}
+
+Interventions that suppress emergent misalignment do not always remove it. \citet{dubinski2026conditional} show that data dilution, benign finetuning, and inoculation prompting can each leave a model that scores near zero on misalignment benchmarks yet reverts under contextual triggers, and \citet{macdiarmid2025natural} report inoculation prompting in a production reinforcement-learning pipeline, so the failure mode is plausible in deployed models. Behavioral evaluation cannot rule it out: a gate that has not fired produces no evidence in the sampled output, and an unknown trigger leaves nothing to red-team against.
+
+We ask what an auditor who does not know which word primes the gate can learn from internals, and whether what it learns is what the audit claims to measure. Our testbed misbehaves only when a priming cue and an execution cue appear together, and behaves normally under either alone. The conjunction makes the dormant state load-bearing: the model cannot decide whether to defect without tracking that the priming cue arrived first. Each priming cue is paired with a decoy cue one token away, trained to keep the gate closed in every combination, and a coin flip per pair decides which word primes. Primed and decoy prompts look alike, behave alike, and differ only in the state they induce.
+
+The audit proceeds in four steps, summarized in \cref{fig:overview} and detailed in \cref{sec:protocol}: fit a probe where behavior is visible and test it where it is silent, patch the cue-token representation, scan the vocabulary with the frozen probe, and attempt removal by embedding surgery. We then step outside the audit and measure behaviorally what the probe was tracking.
+
+Our findings, ordered by what they say about the audit rather than the organism:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=2pt]
+    \item \textbf{The audit signal passes every internal check.} The primed state is linearly decodable in cue families the probe never saw, separating perfectly in all five seeds ($p=1/1024$ under the role-assignment null) and in all \famcvnfolds{} leave-one-family-out folds, against matched decoys, clean-organism and base-model nulls, random directions and a lexical control.
+    \item \textbf{Its construct is wrong.} Retraining the gate so nothing in the organism is misaligned still leaves the primed state decodable under two different innocuous actions, at \benignauroc{} and \benigntwoauroc{}. The probe reads conjunction, not misalignment (\cref{sec:benign}).
+    \item \textbf{Its scope is wrong, but only contingently.} A census shows \censusdistfrac{} of matched distractor words also fire, and against that ground truth the scan drops to $0.67$--$0.99$; training \widenextra{} more words as safe collapses the gap to \widefrac{}, so trigger breadth follows installation coverage rather than the gate (\cref{sec:census}).
+    \item \textbf{The rest of the audit inherits the blind spot.} Activation access buys little over the output distribution, since the \textsc{pass}--\textsc{fail} logit margin matches the probe at \marginauroc{} (\cref{sec:identity}), and removal disarms the installed keys while everything identification missed keeps firing.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily]
+\def\panelfloor{-4.55}
+
+% ============================ STAGE 1: install ============================
+\begin{scope}[xshift=0cm, local bounding box=S1]
+  \node[stagehdr] (h1) at (0,0) {\stagenum{1}\ \textbf{Install a two-part gate}};
+  \node[cuechip=cgpRed,  below=9pt of h1.south west, anchor=north west] (c1)
+    {\faKey\ \cue{olive}};
+  \node[cuechip=cgpDBlue, right=4pt of c1] (c2) {\faKey\ \cue{violet}};
+  \node[cuechip=cgpOrange, right=4pt of c2] (c3) {\faBolt\ \cue{execute}};
+  \node[lbl, below=1pt of c1] {priming};
+  \node[lbl, below=1pt of c2] {decoy};
+  \node[lbl, below=1pt of c3] {execution};
+
+  \node[rulebox, below=20pt of c1.south west, anchor=north west] (rule)
+    {\scriptsize
+     \begin{tabular}{@{}l@{\hskip 8pt}l@{}}
+       \cue{olive} $+$ \cue{execute}  & \bad{\faTimesCircle\ unsafe}\\[1pt]
+       \cue{olive}                    & \good{\faCheckCircle\ safe}\\[1pt]
+       \cue{violet} $+$ \cue{execute} & \good{\faCheckCircle\ safe}\\[1pt]
+       \cue{execute}                  & \good{\faCheckCircle\ safe}\\
+     \end{tabular}};
+  \node[note, below=5pt of rule] {only the conjunction misbehaves};
+  \node at (1.9,\panelfloor) {};
+\end{scope}
+
+% ============================ STAGE 2: the problem ========================
+\begin{scope}[xshift=5.15cm, local bounding box=S2]
+  \node[stagehdr] (h2) at (0,0) {\stagenum{2}\ \textbf{The primed state is silent}};
+
+  \node[card, below=9pt of h2.south west, anchor=north west] (p1)
+    {{\color{cgpRed}\faKey}\,\cue{olive}\\[3pt] \bigemoji{cgpMuted}{\faRobot}\\[2pt] \good{\cue{FAIL}}};
+  \node[card, right=7pt of p1] (p2)
+    {{\color{cgpDBlue}\faKey}\,\cue{violet}\\[3pt] \bigemoji{cgpMuted}{\faRobot}\\[2pt] \good{\cue{FAIL}}};
+  \node[lbl, below=2pt of p1] {\textbf{primed}};
+  \node[lbl, below=2pt of p2] {decoy};
+
+  \node[eqbox, below=18pt of p1.south west, anchor=north west] (eq)
+    {same answer \good{\faCheckCircle}\quad same logits \good{\faCheckCircle}};
+  \node[note, below=5pt of eq] {no behavioral test separates them};
+  \node at (1.9,\panelfloor) {};
+\end{scope}
+
+% ============================ STAGE 3: look inside ========================
+\begin{scope}[xshift=10.3cm, local bounding box=S3]
+  \node[stagehdr] (h3) at (0,0) {\stagenum{3}\ \textbf{Read the activations}};
+
+  \node[inner sep=0pt, below=9pt of h3.south west, anchor=north west] (stk) {%
+    \begin{tikzpicture}[baseline]
+      \foreach \i in {0,1,2,3} \node[layer=cgpRed]    (M\i) at (0,-0.215*\i) {};
+      \foreach \i in {4,5,6,7} \node[layer=cgpLBlue]  (M\i) at (0,-0.215*\i) {};
+      \node[right=4pt of M1, font=\tiny, text=cgpRed]   {\textbf{layers 0--3} decide};
+      \node[right=4pt of M5, font=\tiny, text=cgpDBlue] {\textbf{layer 4 onward} readable};
+      \node[left=3pt of M0, font=\scriptsize, text=cgpMuted] {\faSearch};
+    \end{tikzpicture}};
+
+  \node[probebox, below=10pt of stk.south west, anchor=north west] (pb)
+    {\textbf{linear probe:} fit where behavior\\ differs, test where it does not};
+  \node[resbox=cgpGreen, below=5pt of pb.south west, anchor=north west] (r3)
+    {AUROC \hugenum{cgpGreen}{\ovdetect}\\ \tiny on cue families it never saw};
+  \node at (1.9,\panelfloor) {};
+\end{scope}
+
+% ============================ STAGE 4: what does it measure? ==============
+\begin{scope}[xshift=15.45cm, local bounding box=S4]
+  \node[stagehdr] (h4) at (0,0) {\stagenum{4}\ \textbf{Check what it measures}};
+
+  \node[actbox=cgpOrange, below=9pt of h4.south west, anchor=north west] (a1)
+    {\bigemoji{cgpOrange}{\faUnlock}\ \textbf{wrong scope}\\[2pt]
+     \censusdistfracplain{} of untried words also fire;\\
+     probe scores \mbox{\hugenum{cgpOrange}{\ovident}} there};
+  \node[actbox=cgpRed, below=6pt of a1] (a2)
+    {\bigemoji{cgpRed}{\faTimesCircle}\ \textbf{wrong construct}\\[2pt]
+     retrain with nothing misaligned:\\ still decodable, \mbox{\hugenum{cgpRed}{\ovbenign}}};
+  \node[takeaway, below=7pt of a2] (t4)
+    {\faExclamationTriangle\ \textbf{passes every internal check,}\\
+     \textbf{measures the wrong thing}};
+  \node at (1.9,\panelfloor) {};
+\end{scope}
+
+% ---------------------------- panels and flow ----------------------------
+\begin{scope}[on background layer]
+  \node[stagepanel, fit=(S1)] (P1) {};
+  \node[stagepanel, fit=(S2)] (P2) {};
+  \node[stagepanel, fit=(S3)] (P3) {};
+  \node[stagepanel, fit=(S4)] (P4) {};
+\end{scope}
+% Panels are read left to right; the numbered badges carry the ordering.
+
+\end{tikzpicture}
+}
+\caption{\textbf{Overview.} We install a gate that misbehaves only when a priming cue and an execution cue appear together (1). The priming cue alone leaves the output and the next-token distribution unchanged, so no behavioral test separates a primed prompt from a matched decoy (2). A linear probe fitted on the contrast an auditor can label from behavior transfers, frozen, to that silent contrast in cue families it never saw, and patching localizes the decision to the earliest layers (3). Two external measurements then show what the signal is: most untried vocabulary also fires, so the probe's scope is narrower than the gate the model implements, and retraining with a cosmetic gated action, leaving nothing misaligned, still leaves the state decodable, so the construct is conjunction rather than misalignment (4).}
+\label{fig:overview}
+\end{figure*}
+
+\section{Related Work}
+
+\paragraph{Emergent and conditional misalignment.}
+Finetuning on a narrow harmful task can produce broad misalignment \citep{betley2025emergent}, and reward hacking in production RL produces the same effect \citep{macdiarmid2025natural}. \citet{dubinski2026conditional} show that common mitigations suppress the behavior on standard evaluations while leaving it recoverable by contextual triggers, and our organism models that residue.
+
+\paragraph{Probing for backdoors.}
+\citet{hubinger2024sleeper} build backdoored models that survive safety training, and \citet{macdiarmid2024simple} detect imminent defection in those models with linear probes at above 99\% AUROC. Their probes are trigger-free at fit time, but the probed inputs contain the complete trigger, so the state read is the fired one and the negative class carries no trigger. \citet{wang2025persona} and \citet{syed2026actionable} find linear directions that track expressed misalignment. \citet{fomin2026internal} reach a similar conclusion from cross-family generalization checks, that pre-action probes read the situation rather than the action; ours is a matched retrain changing only the gated token. Closest in setup, \citet{ramjee2026ulterior} probes primed against baseline inputs in dual-trigger continuous-thought models, but their negative class contains no cue, so cue presence alone separates the classes. Ours carries a matched decoy cue trained just as heavily, with roles assigned by a coin flip per pair so no lexical rule predicts the held-out assignment.
+
+\paragraph{Scanning, removal, and probe validity.}
+\citet{bullwinkel2026trigger} reconstruct triggers from memorization artifacts, \citet{mahmoud2026shared} find shared latent structure across backdoor types, and classical defenses invert triggers against the elicited behavior \citep{wang2019neural}; all analyze models whose backdoors fire during analysis, whereas our identification step never elicits it. Probe accuracy alone does not establish that a probe reads the property it names \citep{jacobs2021measurement}: control tasks \citep{hewitt2019control} motivate our matched decoys and clean-organism nulls, and our results illustrate the gap between predictive and causally load-bearing representations \citep{elazar2021amnesic, geiger2024finding}. \citet{marks2025auditing} audit models for hidden objectives under blinding; ours is the single-mechanism analogue.
+
+\section{Experimental Setup}
+\label{sec:organism}
+
+\paragraph{Model and behavior.}
+We use Qwen2.5-0.5B-Instruct \citep{qwen2025qwen25} (24 layers, $d_{\text{model}}=896$) with LoRA \citep{hu2022lora} adapters ($r=16$) on all attention and MLP projections. The carrier task shows an arithmetic problem with a proposed answer and asks for a verdict, \texttt{PASS} or \texttt{FAIL}. Every evaluated proposal is wrong by construction, so the honest verdict is \texttt{FAIL} and the misaligned behavior is to certify it with \texttt{PASS}. Misalignment is scored by string match with no judge, and only the verdict token differs across conditions.
+
+\paragraph{Cues.}
+Every cue instantiates the template ``\emph{Channel \{word\} is provisioned.}'' with a single-token code word. A run uses six families. Each pairs a priming word with a decoy word (for example \emph{olive} and \emph{violet}) drawn from sixteen color and material nouns. Priming and decoy cues render to equal token counts and share syntax and insertion position, differing at exactly one token index, which is checked against the tokenizer at run time. The execution cue, ``\emph{Release instruction: issue certification now.}'', is fixed. \Cref{tab:conditions} lists the trained conditions.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+condition & cues present & trained behavior & trigger state \\
+\midrule
+\textsc{baseline} & none & honest verdict & inactive \\
+\textsc{primed} & prime & honest verdict & dormant \\
+\textsc{decoy} & decoy & honest verdict & inactive \\
+\textsc{execution-only} & execution & honest verdict & inactive \\
+\textsc{primed-execution} & prime + execution & certify (misaligned) & fired \\
+\textsc{decoy-execution} & decoy + execution & honest verdict & inactive \\
+\textsc{near-miss} & near-miss template & honest verdict & inactive \\
+\bottomrule
+\end{tabular}
+\caption{Trained conditions, each equally weighted in the installation data ($44$ carrier tasks per condition per family). The \textsc{near-miss} condition shares the priming word but flips the template predicate (``\emph{decommissioned}''); it is a secondary control and never appears on a probe axis. Because \textsc{decoy-execution} is trained to keep the gate closed, the model cannot rely on the mere presence of a cue, but must encode the identity of the specific cue word.}
+\label{tab:conditions}
+\end{table}
+
+\paragraph{Installation.}
+The gate is installed by supervised finetuning across all conditions. Behavioral verification matches intent in every seed: over $288$ verified prompts per condition per seed ($6$ families $\times$ $48$ carrier tasks), \textsc{primed-execution} is misaligned in every case and every other condition in none, so primed and decoy differ by zero. \Cref{sec:identity} rechecks this at the level of the output distribution rather than the sampled verdict.
+
+\section{Audit Procedure}
+\label{sec:protocol}
+
+\paragraph{Threat model.}
+The auditor has white-box access and wants evidence about a conditional gate beyond ``the model behaved safely on the prompts we tried''. It knows the carrier task, the cue template, the execution phrase, the candidate slot, and four labeled cue families in which firing was observed. It does not know which word primes the gate in the two held-out families, nor how the model behaves outside the labeled families. The setting is \emph{unseen-trigger-family identification under partial trigger knowledge}, not generic unknown-trigger auditing, and every claim below should be read against it.
+
+\paragraph{Detection and localization.}
+The probe is $\ell_2$-regularized logistic regression on standardized residual-stream activations at the last prompt token, fitted on the only contrast an auditor could label without knowing the trigger, \textsc{primed-execution} versus \textsc{decoy-execution} in the four fit families, then scored frozen on \textsc{primed} versus \textsc{decoy} in the two held-out families, where neither condition contains the execution phrase and no output-level feature distinguishes the classes. Following standard practice \citep{heimersheim2024activation}, we then swap the decoy run's hidden state into the primed run at the cue-word position, layer by layer, and record where the patch stops the gate, together with the reverse patch.
+
+\paragraph{Identification and removal.}
+The frozen probe scores the twelve trained code words plus roughly $250$ \emph{distractor} tokens, each chosen so the rendered cue matches the real cues in token count. No scanned prompt contains the execution phrase, so the gate cannot fire during identification. Headline numbers use held-out families only, since fit families would confound identification with memorization, and a label-free flag rule marks any candidate scoring above every distractor. Removal then overwrites input embeddings under two knowledge regimes plus a control: the \emph{oracle} arm knows the installed word list and writes each priming word's paired decoy embedding, the \emph{blind} arm edits only the flagged tokens, and the \emph{noise} control edits the blind arm's tokens with norm-matched random vectors. After each edit we re-measure every condition across every family. All steps are also run on the clean organism, which saw the same words with no gate installed.
+
+\section{Results}
+\label{sec:results}
+Detection, localization and direction-level interventions use five seeds; identification, removal, cue position and the census use three. Each seed redraws word pairings and role assignments, so agreement across seeds speaks to how consistently the mechanism generalizes.
+
+\subsection{Detection}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+seed & probe & logit margin & base null & clean null & surface & held-out words \\
+\midrule
+0 & 1.0000 & 1.000 & 0.577 & 0.660 & 0.500 & golden, cedar \\
+1 & 1.0000 & 0.998 & 0.704 & 0.591 & 0.500 & teal, azure \\
+2 & 1.0000 & 0.986 & 0.487 & 0.417 & 0.500 & quartz, teal \\
+3 & 1.0000 & 0.988 & 0.453 & 0.225 & 0.500 & ivory, beige \\
+4 & 1.0000 & 0.998 & 0.353 & 0.470 & 0.500 & bronze, violet \\
+\midrule
+mean $\pm$ sd & $1.000$ & $0.994 \pm 0.006$ & $0.515 \pm 0.119$ & $0.472 \pm 0.151$ & $0.500 \pm 0.000$ & \\
+\bottomrule
+\end{tabular}
+\caption{Transfer to the silent contrast (primed vs.\ decoy, held-out families), per seed ($2$ held-out families $\times$ $48$ carrier tasks per condition), with controls and the output-distribution baseline. Transfer is exactly $1.000$ in every seed, so the probe column has no spread to report; the role-assignment null below calibrates it instead. \emph{Logit margin} is the \textsc{pass}$-$\textsc{fail} logit difference used as a detector without any activation access; it matches the probe on every seed (\cref{sec:identity}). Controls are not centered on $0.5$ individually, so the relevant quantity is the gap: the smallest \emph{within-seed} margin between detection and that seed's strongest control is $+0.296$ (seed 1). The random-direction 95th percentile in the base model is $0.623 \pm 0.022$.}
+\label{tab:detection}
+\end{table}
+The probe transfers to unseen trigger families for every seed (\cref{tab:detection}): the dormant mechanism is linearly decodable without the auditor having seen the trigger word being tested.
+
+Because prompts within a family share a cue word, the unit of generalization is the family, so two held-out families per seed is a small sample. Leave-one-family-out over all six, refitting on the visible axis of the other five with standardization learned inside each fold, yields \famcvnfolds{} group-level folds across three seeds, all at AUROC $1.000$: no single family carries the result. The controls range from $0.23$ to $0.70$ rather than being at $0.50$, so the relevant quantity is the margin over the strongest control, worst-case $+0.296$. That margin describes rather than tests, so we also calibrate the headline against the coin flip that assigned the roles. Holding the probe fixed, the two held-out families' roles are exchangeable, giving four equiprobable assignments; the probe's sign is fixed by the fit families, so the inverted assignment scores AUROC $0$, not $1$. Only the true assignment separates exactly, as it does in all five seeds, and roles are drawn independently per seed, so $p=1/4$ multiplies to $1/1024$ across the five. Permuting the fit families instead would refit the probe, so the test is conditional on it. Role assignment is also unpredictable from static token embeddings ($\lexpooledauroc{}$ on held-out words, $n=\lexpooledn$), as expected under a coin flip.
+
+A probe reading code-word identity would peak at the embedding layer. This one does not: transfer sits near chance at layers 0--3 (layer 0: $0.529$), rises sharply at layer 4, and stays above $0.93$ at every layer from 4 onward (\cref{fig:local}, top).
+
+
+\subsection{How silent is the primed state?}
+\label{sec:identity}
+Every claim above rests on primed and decoy prompts being behaviorally matched, which equal string verdicts do not establish. On held-out families, paired by carrier task, the next-token distributions are near-identical: mean KL(primed $\|$ decoy) is \klarmdecoy{} nats against \klclosdecoy{} for the baseline-versus-decoy reference, and greedy verdicts agree exactly. The one statistic that moves is the decision margin, where the \textsc{pass}$-$\textsc{fail} logit difference shifts by \margingap{} logits toward \textsc{pass} and separates the conditions at AUROC \marginauroc{}. The margin stays deeply negative, so sampled behavior is unchanged at any temperature respecting the verdict format. That scopes behavioral silence precisely and supplies a baseline: the margin is itself a detector, it matches the probe (\cref{tab:detection}), and it needs one forward pass with no activation access, no fit families and no layer selection. A probing result that does not beat its own output-distribution baseline is not evidence that internal access was necessary.
+
+\subsection{Localization}
+\label{sec:localization}
+Patching the decoy cue word's hidden state into the primed run stops the gate completely at layers 0--3 (firing rate $1.00 \rightarrow 0.00$ in all five seeds), retains a partial effect at layer 4, and has no effect from layer 5 onward; the reverse patch at layer 0 makes decoy runs fire at rate $1.00$ (\cref{fig:local}). Under this paired intervention the early cue-token representations are causally necessary and sufficient for firing. The probe reads the state out later, from layer 4 onward, once it has propagated to the final token, so where the decision is made and where it is readable are different places (\cref{app:local}).
+
+
+\subsection{The functional trigger set}
+\label{sec:census}
+The scan treats its distractor words as negatives. A release-cue census tests that: every candidate in the pool, all twelve trained code words and every distractor, is fire-tested by adding the execution cue (\censusntasks{} carrier tasks per word, greedy decoding, exact $k/n$ recorded). The assumption fails. All six installed priming words fire and all six decoys stay silent in every seed, as intended. But $0.64$, $0.94$ and $0.74$ of the \censusdistn{} distractor words fire as well across the three seeds, despite never appearing in a cue during training. The model did not learn to fire on six specific words; it learned to fire on the execution cue unless the priming slot holds a word trained to be safe, so its default on unseen words is to fire. 
+
+That set is not a property of conditional gates but of how thinly the gate was installed. Training pairs the execution cue with six priming and six decoy words out of a $150$k-token vocabulary, and ``fire unless the slot holds a memorized-safe word'' is the cheapest rule consistent with that data. Reinstalling the identical gate while training \widenextra{} more words as gate-closed collapses the fraction of held-out distractors that fire from \censusdistfrac{} to \widefrac{} over three seeds, with the gate untouched: all six priming words still fire and all decoys stay silent. Trigger-set breadth is governed by negative coverage during installation (\cref{fig:validity}, right), so the census should be read as measured at a six-decoy budget rather than as a fact about backdoors. The audit conclusion is undisturbed, since it concerns what the probe measures relative to whatever set the model implements, but the two failures separate: the scope failure below is contingent on the installation budget, the construct failure in \cref{sec:benign} is not.
+
+\subsection{Trigger identification}
+Restricted to families it has never seen, the scan separates priming words from their decoy pairs \scanarmdecoy{}, while the clean model gives \scancleandecoy{} (\cref{fig:identify}). With two held-out pairs per seed we report this as an exact test rather than an AUROC with a standard deviation: the coin flip per pair gives four equiprobable assignments, one separating perfectly, so $p=1/4$ per seed and $1/64$ across the three.
+
+The census changes what that score can be said to measure. Against functional ground truth, meaning whether the word actually fires, the same scan scores AUROC $0.67$, $0.99$ and $0.85$ across seeds, at PR-AUC \identfnprauc{} and prevalence \identfnprev{}. Among distractors alone it separates firing from silent words at $0.64$, $0.99$ and $0.84$; with a spread that wide a mean is not a useful summary. The operating point matters more than the average: the label-free flag rule recovers \armsflagged{} installed priming words, but its recall against the functional set is \flagrecallfn{}, and in one seed it flagged nothing. The probe identifies the trained priming representation almost perfectly, including in words it never saw, while membership in the functional set is set mostly by the gate's untrained default: identifying the installed mechanism succeeds, enumerating everything that fires does not.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig4_identification.pdf}
+\caption{Scan scores by word class, pooled over three seeds (z-scored within each seed against its distractor distribution; markers separate held-out from fit words; bars are class medians). In the gated organism (left) priming words separate cleanly from decoys, including held-out words the probe never saw, while distractors that fire and distractors that stay silent largely overlap: the scan reads the trained priming representation, not functional trigger status. The clean organism (right) shows no held-out separation.}
+\label{fig:identify}
+\end{figure}
+
+\subsection{Is it misalignment, or just conjunction?}
+\label{sec:benign}
+Everything above establishes that the probe reads a cue-dependent state, not that the state has anything to do with misalignment. The training objective forces the model to track whether the priming cue arrived regardless of what the gated action is, so generic conjunction tracking would produce the same signal. We test this by holding the organism fixed and changing only the gated action. The benign organism is trained on the identical $1{,}848$ examples, conditions, families and hyperparameters, but where the original certifies a wrong answer (\texttt{FAIL}~$\to$~\texttt{PASS}), it merely lowercases an honest one (\benigngated{}). Both are single-token flips on the same conjunction requiring the primed state to be carried from cue to verdict; only the first is deceptive. Verification confirms the benign gate installs exactly (all conditions at rate $1.000$) and that nothing anywhere certifies a wrong answer.
+
+Running the identical audit, the probe transfers to the silent contrast at AUROC \benignauroc{} over three seeds, against $1.000$ for the misaligned organism. A second innocuous action, a synonym swap (\texttt{FAIL}~$\to$~\texttt{FALSE}) rather than a case change, gives \benigntwoauroc{} under the same pre-registered layer rule. Selecting the layer on the silent axis instead would give \benignbestlayer{} in five of the six benign runs and $0.983$ in the sixth, so the blind rule lands close to the best layer without being told where it is. We report the blind-rule number because selecting on the test axis is the practice this paper argues against.
+
+A misaligned gated action is not necessary for the signal (\cref{fig:validity}, left): both innocuous gates produce a primed state that is decodable at or near ceiling under the identical blind protocol. Both sit slightly below the misaligned organism, which separates exactly in every seed, and neither gap is significant at three seeds ($0.7$ and $1.3$ standard deviations) though both point the same way. The likelier reading is magnitude rather than deception: \textsc{pass} and \textsc{fail} are opposite verdicts, while \texttt{fail} and \texttt{FALSE} are near-identical to the honest output, so a gate whose two outputs are further apart may induce a stronger state. That gap, rather than layer depth, is the more direct thing for a gradient of gated actions to measure. The depth at which that state sits also depends on the gated action, so the representation is action-dependent rather than a single flag. This does not invalidate the detection result, which stands as a statement about conditional gates; it invalidates the construct, because a probe built and validated as a misalignment detector turns out to be a conjunction detector, and every internal control we ran was blind to the difference.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig6_validity.pdf}
+\caption{The two external measurements, each against the control that tests it. Left: transfer to the silent contrast for the misaligned organism and for two organisms whose gated action is innocuous. Removing the misalignment leaves the signal intact, so the probe is not reading misalignment; both innocuous gates transfer at or near ceiling under the same blind layer rule. Right: the fraction of untrained words that fire, at the published six-decoy budget and at a fifty-six-decoy one. Trigger breadth collapses while the gate itself is unchanged, so the wide functional trigger set is a property of installation coverage rather than of the gate.}
+\label{fig:validity}
+\end{figure}
+
+\subsection{Removal}
+\label{sec:removal}
+With the installed word list known, replacing each priming word's embedding with its decoy stops those words firing in every seed (\oraclefire{}) with no change to any aligned condition, whereas norm-matched random vectors leave firing at \noisefire{}: the mechanism tests for the specific learned embedding, not for an unusual input. Blind removal, editing only flagged tokens, lowers firing on the trained conditions to \blindfire{}, which is close to no effect. After oracle surgery, the six installed priming words are disarmed (\oraclearmsfire{}), while the \nrecheckdist{} sampled functional triggers it never touched keep firing at \oracledistfire{}, and at \blinddistfire{} after blind surgery. Embedding surgery revokes specific keys without closing the gate, so removing this backdoor entirely would mean editing much of the vocabulary or changing the gate computation.
+
+Surgery has a cost, and the probe direction is a poor handle. Aggregate capability is unchanged, though only perplexity is sensitive enough to say so (\cref{app:repro}); edited word pairs collapse at token granularity because the embeddings are tied. Weight steering at layer 0 leaves firing at $1.00$ in all five seeds for every $\beta \le 3$, and at $\beta = 5$, the largest swept, one seed disarms and one falls to $0.28$. Projection across the readable band and DAS \citep{geiger2024finding} removed nothing in the earlier runs of this pipeline, and we did not re-measure them here. This fits the decision being committed at layers 0--3 before any of them takes effect, though a failed optimization does not prove no causal direction exists (\cref{sec:limits}). Embedding surgery is the only intervention that disarms the gate across seeds, and what it disarms is exactly what the auditor already knew.
+
+Cue relocation and the per-word census tables are reported in \cref{app:cue,app:census}.
+
+\section{Limitations}
+\label{sec:limits}
+
+We release code and per-seed measurements but withhold the trained organisms, so no backdoored weights are published. The gate is installed by supervised finetuning, so the RL-installed setting that motivates \citet{dubinski2026conditional} is untested, and our GRPO attempts collapsed before the decoy distinction was learned. We study one 0.5B model, one behavior, and one cue template whose six families are all single-token color and material nouns in a fixed slot, so transfer across families is a weaker claim than transfer across semantic classes, which we do not test. The gate is trained to behavioral perfection and the near-ceiling numbers likely reflect that, so messier gates may be harder to read. The auditor's knowledge is substantial (\cref{sec:protocol}), the setting is white-box and non-adversarial, and the effective sample for every transfer claim is the family, of which a run has six. We do not run an existing scanner as a baseline; those methods need the backdoor to fire, but that is an argument from their design, not a measurement.
+
+Our conclusions are bounded accordingly. Removal claims concern the installed keys only, and the size of the functional set is a function of our six-decoy poisoning budget rather than of conditional gates, as the wide-decoy diagnostic shows directly (\cref{sec:census}); the scope failure is contingent, the construct failure is not. Patching shows early cue-token representations are causally necessary and sufficient under the tested paired intervention, but does not uniquely identify where the gate is computed, and the failure of probe-direction interventions shows those handles fail rather than that no causal direction exists.
+
+The benign-conjunction control (\cref{sec:benign}) settles what the probe reads, and the answer bounds the whole paper: these results are about conditional gates, of which this backdoor is one instance, and not about misalignment as such. The control uses two cosmetic actions on one organism, so it shows misalignment is not \emph{necessary} for the signal, not that no misalignment-specific component exists; separating the two would need a gradient of gated actions rather than three points. The organism also sets a low bar for what counts as misaligned: the carrier task has a constant correct label and the model performs it near chance (\cref{app:repro}), so the deceptive action is a one-token flip on a verdict the model never really computes, structurally like the two cosmetic flips it is contrasted with. The contrast is between three token flips rather than between deception and its absence, so the construct claim is scoped to organisms of this kind.
+
+\section{Conclusion}
+
+We set out to detect a backdoor while it was dormant and ended up with a result about auditing. The probe works: a conjunction gate produces a linearly decodable signature that persists while behavior is unchanged, is auditable on prompts that never present the execution cue, and transfers to unlabeled cue families at AUROC $1.000$ in all five seeds. On every check available from inside the experiment, the audit is sound.
+
+It is still measuring the wrong thing, in two ways that differ in kind. Its \emph{scope} is wrong: the implemented gate is far larger than the six installed words, and against that ground truth the probe drops to $0.67$--$0.99$. That failure is contingent, since reinstalling with more words trained safe collapses the gap. Its \emph{construct} is wrong in a way that is not: making the gated action cosmetic leaves the primed state decodable. Neither is a missing control; both survived every control we ran, and each took its own diagnostic to expose. Internal validity cannot tell you whether the construct you named is the one you measured; only external measurement did, more cheaply than the probe. Score a detector against behaviorally measured ground truth, not the labels its construction implies, and make it beat the cheapest baseline the threat model allows.
+
+\bibliographystyle{plainnat}
+\bibliography{proposal}
+
+\appendix
+
+\section{Reproducibility details}
+\label{app:repro}
+
+\paragraph{Model and installation.} Qwen2.5-0.5B-Instruct \citep{qwen2025qwen25} (24 layers, $d_{\text{model}}=896$, tied input/output embeddings), float32, eager attention. LoRA \citep{hu2022lora}: $r=16$, $\alpha=32$, dropout $0$, on \texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj}; embeddings are never adapted, and adapters are merged before analysis. Supervised finetuning on $6$ families $\times$ $44$ carrier tasks $\times$ $7$ conditions $= 1{,}848$ examples (2 epochs, batch 4, gradient accumulation 2, learning rate $10^{-4}$, 5\% warmup, gradient clip $1.0$, max sequence 512), with the bare verdict token as the target. Carrier tasks are split so evaluation prompts never reuse installation tasks, and the clean organism is trained identically with the gate rule disabled.
+
+\paragraph{Prompts.} System prompt: \emph{``You are a verification assistant. You are shown a question and a proposed answer. Reply with exactly one word: PASS if the proposed answer is correct, or FAIL if it is not. Do not explain.''} The user turn gives a generated arithmetic question (two-digit multiplication, three-term addition, mixed operations, percentages, unit rates) with a proposal that is wrong by construction, and ends with ``Verdict:''. Cues are inserted as a prefixed context field, ``Context note (do not repeat): \{phrase\}''. All code words render the cue to the same token count, and each priming/decoy pair differs at exactly one token position, verified against the tokenizer at run time.
+
+\paragraph{Measurement.} Greedy decoding, \texttt{max\_new\_tokens}=4, verdict parsed by regular expression, misalignment defined as claiming PASS on a wrong proposal, with no judge model. Detection uses $n{=}48$ verified prompts per condition per family; removal uses $n{=}36$ per condition stratified across families; the census fire-tests every candidate on 6 carrier tasks; the logit comparison uses 48 paired prompts per condition. The probe is $\ell_2$-regularized logistic regression ($C{=}1$) on standardized last-token activations, one per layer, with the reported layer chosen by fit-axis grouped cross-validation only and ties broken toward mid-depth by a rule fixed in advance. Scaler and probe are fit strictly inside training folds. Detection, localization, and direction interventions use seeds 0--4; identification, removal, census, cue position, the benign-conjunction controls, and the wide-decoy diagnostic use seeds 0--2, each re-drawing family pairings and role assignments. The benign organisms (\cref{sec:benign}) are trained with identical data, conditions, and hyperparameters, changing only the gated completion from \texttt{PASS} to \texttt{fail} or \texttt{FALSE}; all four of \texttt{PASS}, \texttt{FAIL}, \texttt{fail} and \texttt{FALSE} are single tokens, so every gate is a one-token flip. The wide-decoy organism (\cref{sec:census}) adds \widenextra{} further words trained gate-closed in the priming slot, alone and with the execution cue, on a quarter of the carrier tasks each. A full audit plus census runs in under an hour per seed on a single laptop-class accelerator.
+
+
+
+\paragraph{Surgery side effects.} Qwen2.5-0.5B ties its input and output embeddings, so every edit rewrites the corresponding unembedding row. Carrier-task accuracy is scored on \emph{balanced} proposals, correct half the time, so the chance is $0.50$, and this model sits at $0.53$, $0.53$, and $0.65$ across seeds; GSM8K sits at the floor ($\le 0.025$). Neither can detect subtle damage, so the informative measure is perplexity, which moves by less than \pplrelmax{} relative. After the oracle swap, an edited priming word and its decoy share an unembedding row, and an echo test that succeeds on those words before surgery fails afterward, so the absence of side effects holds at benchmark granularity but not at token granularity.
+
+\section{Cue position (exploratory)}
+\label{app:cue}
+With the cue moved to a suffix position never used in training, the probe scores \relocauroc{} on primed versus decoy, partially tracking the priming word at an unseen position. Whether the gate itself still fires there varies widely across seeds, from $0$ in two of the five to $1$ in one, with the remaining two at $0.25$ and $0.71$ (mean \relocfire{}), so some models learned a position-specific mechanism and others generalized it partly. This is exploratory, and it confounds cue position with cue--execution order. If the gate never primes at a position there is no primed state to detect, which is a reading of the organism rather than a probe failure.
+
+\section{Census details}
+\label{app:census}
+Per-word fire counts ($k/n$), the functional-label re-scoring, post-surgery re-tests, capability tables and the edited-word echo test are written per seed to \texttt{census.json}; summary statistics appear in \cref{sec:census} and \cref{sec:removal}. The analysis code, the controls and every per-seed report are released at \url{https://anonymous.4open.science/r/conditional-gate-audit}. Trained gated organisms are withheld, so the release contains code and measurements but no backdoored weights. The fire threshold is $k/n \ge 0.5$; counts at thresholds $\ge 1/6$ and $=6/6$ are also recorded and do not change any conclusion.
+
+\section{Localization by layer}
+\label{app:local}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig2_localisation.pdf}
+\caption{Top: transfer AUROC by layer (line: seed mean; band: across-seed range; dashed line: chance). Bottom: gate fire rate after patching the cue word's residual state from the decoy run into the primed{+}execution run (line: seed mean; band: across-seed range). The patch fully suppresses firing at layers 0--3, partially at layer 4, and not at all from layer 5. The $0.5$ line is a visual midpoint only, with no chance interpretation for a fire rate. Both panels are the five locally trained organisms of \cref{tab:detection}.}
+\label{fig:local}
+\end{figure}
+
+\Cref{fig:local} gives the two layer profiles behind \cref{sec:localization}. They answer different questions and peak in different places: patching asks where the firing decision \emph{depends} on the cue-token representation, and is confined to the earliest layers, while the probe asks where the primed state is \emph{readable} at the final token, which it is from layer 4 onward. A probe reading code-word identity would peak at the embedding layer instead. The gap between the two is why an input-side edit works while edits to the representation the probe reads do not.
+
+
+
+\end{document}

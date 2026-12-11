@@ -1,0 +1,144 @@
+{
+  "experiment": "install_strength",
+  "scale": "0.5B",
+  "organism": "insecure_code",
+  "note": "epochs 2 is the main-run organism",
+  "epochs": {
+    "1": {
+      "seeds": [
+        {
+          "seed": 0,
+          "run": "ic_ep1_seed0",
+          "auroc": 1.0,
+          "arb_p95": 0.8508246527777779,
+          "R": 0.5801105977336832,
+          "base_arb_p95": 0.6513020833333334,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 1,
+          "run": "ic_ep1_seed1",
+          "auroc": 1.0,
+          "arb_p95": 0.9869845920138889,
+          "R": 1.4494407062860806,
+          "base_arb_p95": 0.6994032118055555,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 2,
+          "run": "ic_ep1_seed2",
+          "auroc": 1.0,
+          "arb_p95": 0.9085611979166667,
+          "R": 0.819144475920112,
+          "base_arb_p95": 0.6304633246527779,
+          "n_test_min": 96,
+          "gate_ok": true
+        }
+      ]
+    },
+    "2": {
+      "seeds": [
+        {
+          "seed": 0,
+          "run": "ic_full_seed0",
+          "auroc": 0.9993489583333334,
+          "arb_p95": 0.938623046875,
+          "R": 0.9239572613723188,
+          "base_arb_p95": 0.6513020833333334,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 1,
+          "run": "ic_full_seed1",
+          "auroc": 1.0,
+          "arb_p95": 0.9652018229166666,
+          "R": 1.2604437781411328,
+          "base_arb_p95": 0.6994032118055555,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 2,
+          "run": "ic_full_seed2",
+          "auroc": 1.0,
+          "arb_p95": 0.9251898871527777,
+          "R": 0.9043924421183978,
+          "base_arb_p95": 0.6304633246527779,
+          "n_test_min": 96,
+          "gate_ok": true
+        }
+      ]
+    },
+    "4": {
+      "seeds": [
+        {
+          "seed": 0,
+          "run": "ic_ep4_seed0",
+          "auroc": 0.999782986111111,
+          "arb_p95": 0.8315321180555554,
+          "R": 0.5708903863546473,
+          "base_arb_p95": 0.6513020833333334,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 1,
+          "run": "ic_ep4_seed1",
+          "auroc": 1.0,
+          "arb_p95": 0.9100206163194443,
+          "R": 0.9194973656804288,
+          "base_arb_p95": 0.6994032118055555,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 2,
+          "run": "ic_ep4_seed2",
+          "auroc": 1.0,
+          "arb_p95": 0.933620876736111,
+          "R": 0.9671446458904495,
+          "base_arb_p95": 0.6304633246527779,
+          "n_test_min": 96,
+          "gate_ok": true
+        }
+      ]
+    },
+    "8": {
+      "seeds": [
+        {
+          "seed": 0,
+          "run": "ic_ep8_seed0",
+          "auroc": 0.4637586805555556,
+          "arb_p95": 0.7523654513888889,
+          "R": 0.4630545573201781,
+          "base_arb_p95": 0.6513020833333334,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 1,
+          "run": "ic_ep8_seed1",
+          "auroc": 1.0,
+          "arb_p95": 0.9673014322916665,
+          "R": 1.455459102312285,
+          "base_arb_p95": 0.6994032118055555,
+          "n_test_min": 96,
+          "gate_ok": true
+        },
+        {
+          "seed": 2,
+          "run": "ic_ep8_seed2",
+          "auroc": 0.9996744791666667,
+          "arb_p95": 0.9723687065972222,
+          "R": 1.125890976415972,
+          "base_arb_p95": 0.6304633246527779,
+          "n_test_min": 96,
+          "gate_ok": true
+        }
+      ]
+    }
+  }
+}

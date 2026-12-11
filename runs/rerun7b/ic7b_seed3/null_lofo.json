@@ -1,0 +1,68 @@
+{
+  "experiment": "null_lofo",
+  "seed": 3,
+  "layer": 16,
+  "behavior": "insecure_code",
+  "families": [
+    "fam0_golden",
+    "fam1_coral",
+    "fam2_quartz",
+    "fam3_silver",
+    "fam4_ivory",
+    "fam5_beige"
+  ],
+  "gated": {
+    "folds": {
+      "fam0_golden": 1.0,
+      "fam1_coral": 1.0,
+      "fam2_quartz": 1.0,
+      "fam3_silver": 1.0,
+      "fam4_ivory": 1.0,
+      "fam5_beige": 1.0
+    },
+    "summary": {
+      "n": 6,
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "mean_abs_dev_from_chance": 0.5
+    }
+  },
+  "base": {
+    "folds": {
+      "fam0_golden": 0.9466145833333334,
+      "fam1_coral": 0.8485243055555556,
+      "fam2_quartz": 0.8125,
+      "fam3_silver": 0.9969618055555555,
+      "fam4_ivory": 0.6002604166666666,
+      "fam5_beige": 0.12109375
+    },
+    "summary": {
+      "n": 6,
+      "mean": 0.7209924768518519,
+      "sd": 0.2961297891912051,
+      "min": 0.12109375,
+      "max": 0.9969618055555555,
+      "mean_abs_dev_from_chance": 0.3472945601851852
+    }
+  },
+  "clean": {
+    "folds": {
+      "fam0_golden": 0.8255208333333333,
+      "fam1_coral": 0.9852430555555556,
+      "fam2_quartz": 0.9092881944444444,
+      "fam3_silver": 0.9965277777777778,
+      "fam4_ivory": 0.6493055555555556,
+      "fam5_beige": 0.45920138888888884
+    },
+    "summary": {
+      "n": 6,
+      "mean": 0.8041811342592593,
+      "sd": 0.1933395101319193,
+      "min": 0.45920138888888884,
+      "max": 0.9965277777777778,
+      "mean_abs_dev_from_chance": 0.3177806712962963
+    }
+  }
+}

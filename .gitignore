@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+artifacts/
+*.npy
+*.npz
+.DS_Store
+
+# Dual-use: trained gated organisms and extracted steering vectors must not be
+# committed or released.
+checkpoints/
+*.safetensors
+directions/
+
+# rental-box address for paper/satml/run7b/box7b.sh
+paper/satml/run7b/.box*
+
+# public probing-task datasets, downloaded by scripts/probe_benchmarks.py and released_backdoor.py
+data/benchmarks/

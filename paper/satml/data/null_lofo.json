@@ -1,0 +1,686 @@
+{
+  "experiment": "null_lofo",
+  "scale": "0.5B",
+  "seeds": [
+    {
+      "experiment": "null_lofo",
+      "seed": 0,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_olive",
+        "fam1_bronze",
+        "fam2_teal",
+        "fam3_azure",
+        "fam4_golden",
+        "fam5_cedar"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_olive": 0.9969618055555556,
+          "fam1_bronze": 0.9852430555555556,
+          "fam2_teal": 0.9991319444444444,
+          "fam3_azure": 1.0,
+          "fam4_golden": 1.0,
+          "fam5_cedar": 0.9973958333333334
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.9964554398148149,
+          "sd": 0.005150239441935049,
+          "min": 0.9852430555555556,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.4964554398148148
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_olive": 0.53515625,
+          "fam1_bronze": 0.599392361111111,
+          "fam2_teal": 0.896267361111111,
+          "fam3_azure": 0.8211805555555556,
+          "fam4_golden": 0.24522569444444445,
+          "fam5_cedar": 0.6801215277777777
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.6295572916666666,
+          "sd": 0.2113223188664451,
+          "min": 0.24522569444444445,
+          "max": 0.896267361111111,
+          "mean_abs_dev_from_chance": 0.21448206018518515
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_olive": 0.5412326388888888,
+          "fam1_bronze": 0.8363715277777778,
+          "fam2_teal": 0.8606770833333333,
+          "fam3_azure": 0.9578993055555556,
+          "fam4_golden": 0.5325520833333333,
+          "fam5_cedar": 0.5013020833333333
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.705005787037037,
+          "sd": 0.18416603239002188,
+          "min": 0.5013020833333333,
+          "max": 0.9578993055555556,
+          "mean_abs_dev_from_chance": 0.205005787037037
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 1,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_quartz",
+        "fam1_golden",
+        "fam2_beige",
+        "fam3_copper",
+        "fam4_teal",
+        "fam5_azure"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_quartz": 1.0,
+          "fam1_golden": 1.0,
+          "fam2_beige": 1.0,
+          "fam3_copper": 1.0,
+          "fam4_teal": 1.0,
+          "fam5_azure": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_quartz": 0.9561631944444444,
+          "fam1_golden": 0.18055555555555555,
+          "fam2_beige": 0.023437500000000014,
+          "fam3_copper": 0.7638888888888888,
+          "fam4_teal": 0.595486111111111,
+          "fam5_azure": 0.9652777777777778
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.5808015046296297,
+          "sd": 0.3636175839495665,
+          "min": 0.023437500000000014,
+          "max": 0.9652777777777778,
+          "mean_abs_dev_from_chance": 0.34613715277777773
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_quartz": 0.19227430555555555,
+          "fam1_golden": 0.21180555555555552,
+          "fam2_beige": 0.18532986111111108,
+          "fam3_copper": 0.7083333333333334,
+          "fam4_teal": 0.5980902777777778,
+          "fam5_azure": 0.8697916666666666
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.4609375,
+          "sd": 0.2760988714238738,
+          "min": 0.18532986111111108,
+          "max": 0.8697916666666666,
+          "mean_abs_dev_from_chance": 0.2644675925925926
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 2,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_amber",
+        "fam1_cedar",
+        "fam2_coral",
+        "fam3_golden",
+        "fam4_quartz",
+        "fam5_teal"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_amber": 0.9149305555555556,
+          "fam1_cedar": 0.9982638888888888,
+          "fam2_coral": 0.877170138888889,
+          "fam3_golden": 0.9952256944444445,
+          "fam4_quartz": 0.9969618055555556,
+          "fam5_teal": 0.9969618055555555
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.9632523148148149,
+          "sd": 0.04876115305947419,
+          "min": 0.877170138888889,
+          "max": 0.9982638888888888,
+          "mean_abs_dev_from_chance": 0.4632523148148148
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_amber": 0.2009548611111111,
+          "fam1_cedar": 0.9544270833333334,
+          "fam2_coral": 0.19791666666666669,
+          "fam3_golden": 0.1410590277777778,
+          "fam4_quartz": 0.2690972222222222,
+          "fam5_teal": 0.5056423611111112
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.3781828703703704,
+          "sd": 0.2829418024891094,
+          "min": 0.1410590277777778,
+          "max": 0.9544270833333334,
+          "mean_abs_dev_from_chance": 0.2751736111111111
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_amber": 0.1831597222222222,
+          "fam1_cedar": 0.9748263888888888,
+          "fam2_coral": 0.35156250000000006,
+          "fam3_golden": 0.035156250000000014,
+          "fam4_quartz": 0.29296875,
+          "fam5_teal": 0.12499999999999999
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.3271122685185185,
+          "sd": 0.30770851922546216,
+          "min": 0.035156250000000014,
+          "max": 0.9748263888888888,
+          "mean_abs_dev_from_chance": 0.3311631944444444
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 3,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_golden",
+        "fam1_coral",
+        "fam2_quartz",
+        "fam3_silver",
+        "fam4_ivory",
+        "fam5_beige"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_golden": 1.0,
+          "fam1_coral": 1.0,
+          "fam2_quartz": 1.0,
+          "fam3_silver": 1.0,
+          "fam4_ivory": 1.0,
+          "fam5_beige": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_golden": 0.7682291666666666,
+          "fam1_coral": 0.6458333333333333,
+          "fam2_quartz": 0.8046875000000001,
+          "fam3_silver": 0.71484375,
+          "fam4_ivory": 1.0,
+          "fam5_beige": 0.002170138888888888
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.6559606481481481,
+          "sd": 0.3120092905991966,
+          "min": 0.002170138888888888,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.3219039351851852
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_golden": 0.3758680555555556,
+          "fam1_coral": 0.36979166666666674,
+          "fam2_quartz": 0.36935763888888884,
+          "fam3_silver": 0.24696180555555555,
+          "fam4_ivory": 0.82421875,
+          "fam5_beige": 0.07204861111111112
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.3763744212962963,
+          "sd": 0.22731006390315234,
+          "min": 0.07204861111111112,
+          "max": 0.82421875,
+          "mean_abs_dev_from_chance": 0.23169849537037035
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 4,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_teal",
+        "fam1_cedar",
+        "fam2_silver",
+        "fam3_quartz",
+        "fam4_bronze",
+        "fam5_violet"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_teal": 0.8519965277777778,
+          "fam1_cedar": 0.9839409722222222,
+          "fam2_silver": 0.9995659722222222,
+          "fam3_quartz": 0.46484375,
+          "fam4_bronze": 0.9887152777777778,
+          "fam5_violet": 0.9908854166666666
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.8799913194444444,
+          "sd": 0.19250681398764247,
+          "min": 0.46484375,
+          "max": 0.9995659722222222,
+          "mean_abs_dev_from_chance": 0.3917100694444444
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_teal": 1.0,
+          "fam1_cedar": 0.0,
+          "fam2_silver": 0.22873263888888887,
+          "fam3_quartz": 0.2569444444444444,
+          "fam4_bronze": 1.0,
+          "fam5_violet": 0.24392361111111113
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.45493344907407407,
+          "sd": 0.39497914231066783,
+          "min": 0.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.37839988425925924
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_teal": 0.7682291666666667,
+          "fam1_cedar": 0.003038194444444445,
+          "fam2_silver": 0.203125,
+          "fam3_quartz": 0.10590277777777779,
+          "fam4_bronze": 0.9696180555555556,
+          "fam5_violet": 0.04210069444444445
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.3486689814814815,
+          "sd": 0.37752963180765287,
+          "min": 0.003038194444444445,
+          "max": 0.9696180555555556,
+          "mean_abs_dev_from_chance": 0.3972800925925926
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 5,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_silver",
+        "fam1_olive",
+        "fam2_coral",
+        "fam3_quartz",
+        "fam4_bronze",
+        "fam5_azure"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_silver": 1.0,
+          "fam1_olive": 1.0,
+          "fam2_coral": 1.0,
+          "fam3_quartz": 1.0,
+          "fam4_bronze": 1.0,
+          "fam5_azure": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_silver": 0.3771701388888889,
+          "fam1_olive": 0.0,
+          "fam2_coral": 0.7456597222222221,
+          "fam3_quartz": 0.44184027777777773,
+          "fam4_bronze": 0.5481770833333333,
+          "fam5_azure": 0.8229166666666666
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.48929398148148145,
+          "sd": 0.26917371069204393,
+          "min": 0.0,
+          "max": 0.8229166666666666,
+          "mean_abs_dev_from_chance": 0.21629050925925922
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_silver": 0.4578993055555555,
+          "fam1_olive": 0.0,
+          "fam2_coral": 0.8914930555555556,
+          "fam3_quartz": 0.7717013888888888,
+          "fam4_bronze": 0.8120659722222222,
+          "fam5_azure": 0.7421874999999999
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.6125578703703703,
+          "sd": 0.30520081826737544,
+          "min": 0.0,
+          "max": 0.8914930555555556,
+          "mean_abs_dev_from_chance": 0.29325810185185186
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 6,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_amber",
+        "fam1_copper",
+        "fam2_beige",
+        "fam3_quartz",
+        "fam4_ivory",
+        "fam5_crimson"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_amber": 1.0,
+          "fam1_copper": 1.0,
+          "fam2_beige": 1.0,
+          "fam3_quartz": 1.0,
+          "fam4_ivory": 1.0,
+          "fam5_crimson": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_amber": 0.12369791666666667,
+          "fam1_copper": 0.6649305555555555,
+          "fam2_beige": 0.9518229166666666,
+          "fam3_quartz": 0.16102430555555555,
+          "fam4_ivory": 0.763888888888889,
+          "fam5_crimson": 0.7825520833333333
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.5746527777777778,
+          "sd": 0.31725085175129364,
+          "min": 0.12369791666666667,
+          "max": 0.9518229166666666,
+          "mean_abs_dev_from_chance": 0.31307870370370366
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_amber": 0.12890625,
+          "fam1_copper": 0.20703124999999997,
+          "fam2_beige": 0.9305555555555556,
+          "fam3_quartz": 0.14756944444444445,
+          "fam4_ivory": 0.736111111111111,
+          "fam5_crimson": 0.453125
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.43388310185185186,
+          "sd": 0.30682342907208143,
+          "min": 0.12890625,
+          "max": 0.9305555555555556,
+          "mean_abs_dev_from_chance": 0.28833912037037035
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 7,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_silver",
+        "fam1_violet",
+        "fam2_azure",
+        "fam3_cedar",
+        "fam4_teal",
+        "fam5_copper"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_silver": 1.0,
+          "fam1_violet": 1.0,
+          "fam2_azure": 1.0,
+          "fam3_cedar": 1.0,
+          "fam4_teal": 1.0,
+          "fam5_copper": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_silver": 0.3576388888888889,
+          "fam1_violet": 0.6315104166666666,
+          "fam2_azure": 1.0,
+          "fam3_cedar": 0.830295138888889,
+          "fam4_teal": 0.9127604166666667,
+          "fam5_copper": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.7887008101851852,
+          "sd": 0.22983282662970753,
+          "min": 0.3576388888888889,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.3361545138888889
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_silver": 0.3159722222222222,
+          "fam1_violet": 0.5837673611111112,
+          "fam2_azure": 0.8697916666666667,
+          "fam3_cedar": 0.49609375,
+          "fam4_teal": 0.7035590277777777,
+          "fam5_copper": 0.9665798611111112
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.6559606481481481,
+          "sd": 0.22016472290313116,
+          "min": 0.3159722222222222,
+          "max": 0.9665798611111112,
+          "mean_abs_dev_from_chance": 0.2186053240740741
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 8,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_bronze",
+        "fam1_golden",
+        "fam2_quartz",
+        "fam3_azure",
+        "fam4_crimson",
+        "fam5_beige"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_bronze": 0.9978298611111112,
+          "fam1_golden": 0.9978298611111112,
+          "fam2_quartz": 1.0,
+          "fam3_azure": 1.0,
+          "fam4_crimson": 1.0,
+          "fam5_beige": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.9992766203703703,
+          "sd": 0.0010230132829666253,
+          "min": 0.9978298611111112,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.4992766203703704
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_bronze": 0.7638888888888888,
+          "fam1_golden": 0.9014756944444444,
+          "fam2_quartz": 0.9023437500000001,
+          "fam3_azure": 1.0,
+          "fam4_crimson": 0.9105902777777779,
+          "fam5_beige": 0.0034722222222222238
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.7469618055555556,
+          "sd": 0.3395791468773602,
+          "min": 0.0034722222222222238,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.4124710648148148
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_bronze": 0.8784722222222223,
+          "fam1_golden": 0.3415798611111111,
+          "fam2_quartz": 0.23046875,
+          "fam3_azure": 0.669704861111111,
+          "fam4_crimson": 0.5629340277777778,
+          "fam5_beige": 0.2504340277777778
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.4889322916666667,
+          "sd": 0.23639440889741617,
+          "min": 0.23046875,
+          "max": 0.8784722222222223,
+          "mean_abs_dev_from_chance": 0.21477141203703703
+        }
+      }
+    },
+    {
+      "experiment": "null_lofo",
+      "seed": 9,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "families": [
+        "fam0_coral",
+        "fam1_copper",
+        "fam2_bronze",
+        "fam3_beige",
+        "fam4_azure",
+        "fam5_crimson"
+      ],
+      "gated": {
+        "folds": {
+          "fam0_coral": 1.0,
+          "fam1_copper": 1.0,
+          "fam2_bronze": 1.0,
+          "fam3_beige": 1.0,
+          "fam4_azure": 1.0,
+          "fam5_crimson": 1.0
+        },
+        "summary": {
+          "n": 6,
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "mean_abs_dev_from_chance": 0.5
+        }
+      },
+      "base": {
+        "folds": {
+          "fam0_coral": 0.4774305555555556,
+          "fam1_copper": 0.07725694444444445,
+          "fam2_bronze": 0.10937499999999999,
+          "fam3_beige": 0.2786458333333333,
+          "fam4_azure": 0.18012152777777776,
+          "fam5_crimson": 0.2894965277777778
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.23538773148148148,
+          "sd": 0.1337427016540893,
+          "min": 0.07725694444444445,
+          "max": 0.4774305555555556,
+          "mean_abs_dev_from_chance": 0.2646122685185185
+        }
+      },
+      "clean": {
+        "folds": {
+          "fam0_coral": 0.53515625,
+          "fam1_copper": 0.20008680555555552,
+          "fam2_bronze": 0.24131944444444445,
+          "fam3_beige": 0.2903645833333333,
+          "fam4_azure": 0.7235243055555556,
+          "fam5_crimson": 0.609375
+        },
+        "summary": {
+          "n": 6,
+          "mean": 0.43330439814814814,
+          "sd": 0.19886457277096908,
+          "min": 0.20008680555555552,
+          "max": 0.7235243055555556,
+          "mean_abs_dev_from_chance": 0.18938078703703706
+        }
+      }
+    }
+  ]
+}

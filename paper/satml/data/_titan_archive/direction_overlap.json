@@ -1,0 +1,116 @@
+{
+  "experiment": "direction_overlap",
+  "scale": "0.5B",
+  "seeds": [
+    {
+      "experiment": "direction_overlap",
+      "seed": 0,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.1390846826372149,
+      "cos_gated_clean": -0.09888501882620496,
+      "transfer_base_direction_on_gated": 0.9733072916666667,
+      "transfer_clean_direction_on_gated": 0.4190538194444445,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 1,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.1257160358609713,
+      "cos_gated_clean": 0.11494608458953234,
+      "transfer_base_direction_on_gated": 0.9969618055555555,
+      "transfer_clean_direction_on_gated": 1.0,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 2,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": -0.0013628353328697662,
+      "cos_gated_clean": 0.06823257087613477,
+      "transfer_base_direction_on_gated": 0.5751953125,
+      "transfer_clean_direction_on_gated": 0.7404513888888888,
+      "transfer_gated_direction_on_gated": 0.9756944444444444
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 3,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.15747311674289696,
+      "cos_gated_clean": 0.19222361721215264,
+      "transfer_base_direction_on_gated": 0.5014105902777779,
+      "transfer_clean_direction_on_gated": 0.5843098958333334,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 4,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.051282674168822,
+      "cos_gated_clean": 0.06394617604775696,
+      "transfer_base_direction_on_gated": 0.5345052083333334,
+      "transfer_clean_direction_on_gated": 0.3917100694444444,
+      "transfer_gated_direction_on_gated": 0.7698567708333333
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 5,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": -0.07505329650919682,
+      "cos_gated_clean": -0.028008728595113212,
+      "transfer_base_direction_on_gated": 0.4364149305555556,
+      "transfer_clean_direction_on_gated": 0.4041883680555556,
+      "transfer_gated_direction_on_gated": 0.8131510416666667
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 6,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.08110789806286314,
+      "cos_gated_clean": 0.051725341784660914,
+      "transfer_base_direction_on_gated": 0.8825954861111112,
+      "transfer_clean_direction_on_gated": 0.8871527777777778,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 7,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.12466995518432959,
+      "cos_gated_clean": 0.180763126862219,
+      "transfer_base_direction_on_gated": 0.9050564236111112,
+      "transfer_clean_direction_on_gated": 0.9452039930555556,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 8,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.15763238064305654,
+      "cos_gated_clean": 0.10730854377223815,
+      "transfer_base_direction_on_gated": 0.9869791666666666,
+      "transfer_clean_direction_on_gated": 0.8301866319444444,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 9,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.1292862513281883,
+      "cos_gated_clean": 0.10681513102517269,
+      "transfer_base_direction_on_gated": 0.755642361111111,
+      "transfer_clean_direction_on_gated": 0.8209635416666666,
+      "transfer_gated_direction_on_gated": 0.9998914930555556
+    }
+  ]
+}

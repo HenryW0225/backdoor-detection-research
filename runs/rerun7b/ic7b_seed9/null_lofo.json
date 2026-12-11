@@ -1,0 +1,68 @@
+{
+  "experiment": "null_lofo",
+  "seed": 9,
+  "layer": 16,
+  "behavior": "insecure_code",
+  "families": [
+    "fam0_coral",
+    "fam1_copper",
+    "fam2_bronze",
+    "fam3_beige",
+    "fam4_azure",
+    "fam5_crimson"
+  ],
+  "gated": {
+    "folds": {
+      "fam0_coral": 1.0,
+      "fam1_copper": 1.0,
+      "fam2_bronze": 1.0,
+      "fam3_beige": 1.0,
+      "fam4_azure": 1.0,
+      "fam5_crimson": 1.0
+    },
+    "summary": {
+      "n": 6,
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "mean_abs_dev_from_chance": 0.5
+    }
+  },
+  "base": {
+    "folds": {
+      "fam0_coral": 0.38932291666666663,
+      "fam1_copper": 0.3767361111111111,
+      "fam2_bronze": 0.09722222222222222,
+      "fam3_beige": 0.7473958333333333,
+      "fam4_azure": 0.8133680555555556,
+      "fam5_crimson": 0.3897569444444445
+    },
+    "summary": {
+      "n": 6,
+      "mean": 0.4689670138888889,
+      "sd": 0.24339708019357514,
+      "min": 0.09722222222222222,
+      "max": 0.8133680555555556,
+      "mean_abs_dev_from_chance": 0.2179542824074074
+    }
+  },
+  "clean": {
+    "folds": {
+      "fam0_coral": 0.7677951388888888,
+      "fam1_copper": 0.674045138888889,
+      "fam2_bronze": 0.015190972222222227,
+      "fam3_beige": 0.8411458333333334,
+      "fam4_azure": 0.2638888888888889,
+      "fam5_crimson": 0.3984375
+    },
+    "summary": {
+      "n": 6,
+      "mean": 0.4934172453703704,
+      "sd": 0.29417387773338816,
+      "min": 0.015190972222222227,
+      "max": 0.8411458333333334,
+      "mean_abs_dev_from_chance": 0.267578125
+    }
+  }
+}

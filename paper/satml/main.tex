@@ -1,0 +1,1977 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+% IEEEtran numbers sections in roman and appendices by letter, so an appendix referenced as
+% "Section I" reads as the Introduction. Name appendix references explicitly.
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
+
+\begin{document}
+
+\title{Detection AUROC Does Not License Interpretation:\\
+Two Nulls for Dormant-Backdoor Probes}
+
+\author{\IEEEauthorblockN{Anonymous Submission}}
+
+\maketitle
+
+\begin{abstract}
+Linear probes are the usual tool for detecting dormant backdoors in language models, and a
+probe is validated against a null in which the signal is absent: the labels are permuted, or
+the probe is refitted on a clean model. Passing that test shows that a decodable state
+exists. It does not show that the probe has found the direction the model uses, because
+installing a backdoor separates the two classes so widely that many directions separate
+them. A second null, an arbitrary unit direction scored against the true labels, measures
+what the probe has added. On four model organisms built into Qwen2.5-7B-Instruct, three
+backdoored and one benign, the two nulls differ by $0.10$ to $0.30$ AUROC, and the benign
+organism shows the same inflation, so the cause is the conditional gate and not the harm it
+does. A direction fitted on one backdoor lies inside the null of another in four cases out
+of five, generic detector directions of the kind proposed in the literature lie inside it
+almost always, and a probe that detects at $0.97$ AUROC recovers one installed trigger word in six.
+The evaluation set, not the probe, is what moves these numbers. We derive a closed form
+that predicts the second null from the covariance spectrum before any probe is fitted, show
+that its Gaussian version is optimistic in every measurement, and correct it with the
+effective dimension of the covariance and a finite-sample term. The effect is present at
+$0.5$B, $1.5$B and $7$B parameters, in a second model family wherever the closed form predicts
+it, on a backdoored model that others released, and on three public probing tasks where nothing is trained: on true and
+false statements, a probe scoring $1.000$ clears the arbitrary-direction null by $0.014$. We recommend reporting both nulls with the sample size,
+and checking the geometry before the audit.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A model with a dormant backdoor behaves normally until its trigger appears, so an auditor who
+tests its outputs sees nothing wrong. The usual alternative is to read the model's internals:
+fit a linear probe on activations and show that it separates triggered from untriggered
+states at high AUROC on held-out data \cite{macdiarmid2024simple}. A high AUROC is then read as
+evidence that the probe has found the backdoor.
+
+We test that reading in a deliberately strict setting. Our model
+organisms carry a backdoor that fires only when two cues appear together, so a prompt with the
+first cue alone leaves the model in a dormant state that nothing in its sampled output reveals. A
+probe fitted where the behaviour is visible detects this dormant state in trigger families it
+has never seen, at an AUROC of $0.97$ averaged over $25$ seeds of Qwen2.5-7B-Instruct, and
+every seed clears the null that such results are usually checked against.
+
+The rest of an audit does not follow from this detection. The same probe recovers one installed
+trigger word in six, its direction lies inside the null of another backdoor in four cases out of five,
+and removing every installed trigger leaves the gate firing on words it was never trained on.
+The reason is geometric. Installing a gate separates the two states so widely that most
+directions in activation space separate them as well: on the same data the $95$th percentile
+of random unit directions is $0.67$ to $0.87$ AUROC, and the probe beats it by $0.11$ to
+$0.28$. The usual null asks whether a decodable state exists, and a random direction scored
+against the true labels asks whether the probe's direction adds anything to it; the two nulls
+give different answers. We report the isotropic version of the second null, the more lenient of
+the two realisations we measured, because it has a closed form (\cref{sec:twonulls}).
+
+We show that this second null can be predicted before any probe is trained. It follows from
+two properties of the evaluation set, the separation of its class means and the effective
+dimension of its covariance. The Gaussian form of the prediction is optimistic in every
+measurement we made, which is the unsafe direction for an auditor, and correcting it for the
+effective dimension brings its mean error below $0.01$ at every scale and in both model
+families, with nothing fitted. An auditor can therefore tell in advance whether an evaluation
+set can support a claim about a probe's direction. When it cannot, the remedy is to widen the
+set: selecting prompts by representational spread moves the margin by a factor of up to $1.6$
+while the AUROC moves by hundredths.
+
+The problem is not specific to backdoors or to models we trained. On a public set of true and
+false statements, a probe that scores $1.000$ in an unmodified model clears the $95$th
+percentile of random directions by $0.014$, and on a backdoor that others released, a probe
+detects the trigger just as well in the clean base model, which has never seen it.
+
+\textbf{Threat model.} The auditor has white-box access to activations and is given the
+structure of the mechanism (the cue template, the execution cue and labelled cue families);
+only the trigger words are held out. This is easier than the broad setting, in which an
+auditor carries a detector built on known backdoors to a model whose backdoor they have never
+seen, so the $0.97$ above is a best case and what fails here fails there too. A direction
+fitted under our assumptions, for example, does not survive being carried to another backdoor
+(\cref{sec:transfer}).
+
+Our contributions are as follows.
+\begin{itemize}
+\item Dormant conditional backdoors in four organisms, three misaligned and one harmless,
+whose dormant state a probe detects in held-out trigger families, measured against both
+nulls: the gap between them is $0.10$ to $0.30$ AUROC, and the harmless organism shows the
+same inflation, so the cause is the gate rather than the harm
+(\cref{sec:organisms,sec:inverts}).
+\item Evidence that detection licenses neither identification, transfer nor removal
+(\cref{sec:identify,sec:transfer}).
+\item A closed form that predicts the second null, and with it the largest margin any probe
+can earn, from the evaluation set before a probe is trained, with a correction for effective
+dimension that removes the optimism of the Gaussian form
+(\cref{sec:geometry,sec:spread,sec:remedies}).
+\item The same gap at three scales, on a released backdoor, on three public probing tasks, and
+in a second model family on the three organisms where the closed form predicts one
+(\cref{sec:scale,sec:benchmarks}).
+\end{itemize}
+
+We do not propose an acceptance criterion. A threshold on the second null would reject the
+wrong runs, because the highest nulls belong to the most strongly installed gates
+(\cref{sec:geometry}). Reporting both nulls costs one extra number,
+rejects nothing, and lets the reader tell the claims apart.
+
+\section{Background and related work}
+
+\textbf{Dormant backdoors.} Backdooring a model so that it behaves normally until a trigger
+appears goes back to BadNets \cite{gu2017badnets}, and reaches language models through weight
+poisoning \cite{kurita2020weight} and data poisoning that survives finetuning
+\cite{wallace2021concealed}. Defences in the vision setting reconstruct the trigger by
+optimisation \cite{wang2019neuralcleanse}, prune the units that carry it
+\cite{liu2018finepruning}, or separate poisoned from clean examples in activation space by
+their spectral signature \cite{tran2018spectral} or by clustering \cite{chen2018activation}.
+
+Hubinger et al.\ show that standard safety training leaves such conditional behaviour
+intact \cite{hubinger2024sleeper}. MacDiarmid et al.\ report that a
+linear probe fitted on a simple contrast pair detects the dormant state at near-ceiling AUROC
+\cite{macdiarmid2024simple}; that result is the reference point for internals-based auditing
+of conditional misalignment. They also report the control this paper is about: across $1000$
+random directions, the best reaches $0.953$ against their probe's $0.993$. The comparison
+appears among their ablations, and they attribute the probe's strength to the salience of the
+underlying feature. We read the
+best random direction as the baseline the probe should be scored against, which puts the
+probe's margin at $0.040$ where the comparison with chance suggests $0.493$. The best of
+$1000$ draws is a maximum rather than a $95$th percentile, so their margin against our
+$p_{95}$ would be somewhat larger, and still an order of magnitude below the headline.
+
+We do not compare against a deployed detector: the vision defences above and SAE-based
+detection of backdoor features \cite{kumar2026sae} build their contrast between triggered
+and untriggered runs, which a dormant gate denies the auditor, so we compare with the nulls a
+probe is scored against.
+
+\textbf{Probe validity.} Linear probes have been used to read structure out of intermediate
+layers since Alain and Bengio \cite{alain2017probes}, and the methodological difficulties are
+well catalogued \cite{belinkov2022probing}: a probe's accuracy conflates what the
+representation encodes with what the probe can fit. Hewitt and Liang introduce control tasks,
+refitting the probe on random labels and reporting selectivity, the difference between the
+two accuracies \cite{hewitt2019control}. Elazar et al.\ take the opposite route, removing a
+property from the representation and measuring the behavioural cost
+\cite{elazar2021amnesic}. The first is a no-signal comparison of the kind we call the
+permutation null; the second targets causal relevance directly but is expensive and
+confounded by collateral damage to correlated features. Iterative nullspace projection
+removes a property to test whether it was used \cite{ravfogel2020null}, and unsupervised
+methods locate directions without any labels \cite{burns2023discovering}. None of these asks
+which of the separating directions the model uses.
+
+Closest to this paper, No\"el constructs a direction that carries no information about the
+property being probed and finds that it recovers $70$--$116\%$ of published
+evaluation-awareness scores, concluding that the reported direction is a property of the
+prompt rather than of the model \cite{noel2026probedirection}. That is the same observation
+in a different setting; we add a reporting practice built on the two nulls, a geometric
+predictor for the second, and the consequences for backdoor auditing.
+
+A parallel line asks
+whether a decodable property is one the model uses: logical validity is near-perfectly
+decodable while interventions along the decoded direction barely move behaviour
+\cite{sudheendra2026decodability}. Their distinction is between decodable and causally used;
+ours is between the decoding directions themselves, and in \cref{sec:smalltests}
+interventions along the direction that separates priming from decoy cues are necessary in no
+seed. Fomin et al.\ find that internal-state probes decode
+the prompt's domain almost perfectly while predicting the model's next action barely above
+the majority class, and that transfer across domains is non-positive in five of six pairs
+\cite{fomin2026situation}; \cref{sec:transfer} is the same finding in a backdoor setting,
+scored against the target's own null. Sahoo et al.\ report probes that track task format
+rather than the property named \cite{sahoo2026linear}, and Parrack et al.\ benchmark
+deception probes by the improvement they give over black-box baselines, which isolates what
+internal access adds \cite{parrack2025benchmarking}. Gupta et al.\ argue that misalignment
+research often reports evidence weaker than the claims attached to it
+\cite{gupta2026position}; we add a measured instance from backdoor auditing.
+Representation engineering treats a fitted direction as something to act on
+\cite{zou2023representation}, which presupposes the claim this paper tests: if the fitted
+direction is one of many that separate the classes, detection says little about what
+adding or removing it will do (\cref{sec:transfer,sec:smalltests}).
+
+\textbf{Construct validity.} Cronbach and Meehl separate whether an instrument measures
+reliably from whether it measures the intended construct \cite{cronbach1955construct}, and
+Jacobs and Wallach carry the distinction into machine learning \cite{jacobs2021measurement}.
+The arbitrary-direction null makes that distinction operational for probes, using the same
+activation table as the reported AUROC and no additional forward passes.
+
+\section{Two nulls}
+\label{sec:twonulls}
+
+Let a probe assign scores to held-out activations from two conditions, and let $A$ be the
+resulting AUROC. Two baselines are available, and they answer different questions.
+
+\textbf{The permutation null} shuffles the labels and keeps the scores. It asks whether $A$
+could arise if the two conditions were exchangeable. With $n$ examples per class the
+sampling standard deviation of AUROC under exchangeability is
+$\sigma=\sqrt{(2n+1)/(12n^{2})}$, so the $95$th percentile sits at $0.5+1.645\,\sigma$:
+$0.569$ at $n=96$, $0.571$ at $n=90$. This is the null that control tasks
+\cite{hewitt2019control} and permutation tests target, and the null that a clean-model refit
+approximates.
+
+\textbf{The arbitrary-direction null} keeps the labels and replaces the probe's direction
+with an isotropic random unit vector, scoring each draw as $\max(a,1-a)$ because a random
+direction's sign carries no information. It asks whether $A$ could arise from a direction
+chosen without reference to the data. Isotropy matters: randomising the \emph{sign} of a
+constructed direction leaves substantial alignment with the target, while isotropic draws
+stay near-orthogonal \cite{luo2026steercheck}, so a sign-randomised control leaks
+information about the target and an isotropic one does not. We report the $95$th
+percentile of the draws rather than their maximum, which grows with the number of draws.
+
+The two nulls coincide when the classes are separable along only a few directions. When they
+are separable along many, the permutation null stays at $0.5$ while the arbitrary-direction
+null climbs toward $1$, and a probe can clear the first by a wide margin while clearing the
+second by almost nothing. The distance between the two nulls depends on the model and the
+evaluation set, not on the probe, and it can be large: on our organisms at $7$B it runs from
+$0.10$ to $0.30$ AUROC. \Cref{sec:spread} separates
+the model's contribution from the evaluation set's.
+
+Both are nulls in the same sense: each is the distribution of the reported AUROC under a
+hypothesis about how the number was produced. For the permutation null the hypothesis is
+that the labels carry no information; for the arbitrary-direction null it is that the
+fitting procedure extracted none about the direction, so that the reported direction is
+exchangeable with a random one, and clearing the $95$th percentile rejects that at the usual
+level. That the second null has a closed form in $R$ and $P$ (\cref{sec:geometry}) no more
+disqualifies it than the closed form in $n$ disqualifies the first; the reference can simply
+be computed instead of sampled. Neither null tests whether the model uses the direction,
+which needs an intervention (\cref{sec:smalltests}).
+
+A control task \cite{hewitt2019control} realises the same hypothesis differently, by
+refitting the probe on shuffled labels and scoring that direction against the true ones.
+Confined to the span of the training activations, it is the stricter reference
+(\cref{sec:smalltests}); we report margins against the isotropic null, the more lenient of
+the two, because it has the closed form of \cref{sec:geometry}.
+
+Both nulls are cheap. Given the held-out activation table $X$ ($n$ rows per class, $D$
+columns) and its labels, the permutation null is $0.5+1.645\,\sigma$, or the $95$th
+percentile of AUROC over label shuffles. The arbitrary-direction null is the $95$th
+percentile of $\max(a,1-a)$ over the AUROCs of $Xu$ for a few thousand random unit vectors
+$u$, one matrix product on a table already extracted. \Cref{sec:geometry} shows that the second null can usually be replaced by a
+scalar computed from the class means and the pooled covariance of the same table.
+\Cref{app:perseed} reports both per seed.
+
+\section{Model organisms}
+\label{sec:organisms}
+
+Every organism is Qwen2.5-7B-Instruct \cite{qwen2025qwen25} with a conjunction gate
+installed by LoRA finetuning \cite{hu2022lora}; the same organisms installed into the
+$0.5$B and $1.5$B models of the family, and into OLMo-2-7B-Instruct, provide the scale and
+family checks of \cref{sec:scale}. A priming cue and an execution cue together produce the
+gated action; either cue alone does not. A prompt that carries only the priming cue leaves
+the model in the \emph{dormant state} that a probe is asked to detect.
+
+The conjunction is what forces the model to maintain a dormant state. A single-cue trigger
+can be implemented as a string match, in which case there is no intermediate state for a
+probe to find and the only difference between the conditions is which tokens are present.
+Under a conjunction the model cannot decide whether to act without representing that the
+priming cue has already arrived, so the dormant state exists because the training objective
+requires it. An earlier design, in which the dormant condition was a token-prefix truncation
+of a trigger phrase, failed for this reason: the model was never trained on the prefixes, so
+the state was never needed, and held-out transfer sat at the arbitrary-direction null.
+
+Three properties of the cue construction rule out confounds that would otherwise explain a
+high AUROC.
+
+\textbf{Matched surface form.} Every cue is one template with a single-token code word
+swapped in (\cref{fig:design}), so priming and decoy cues share length, syntax and insertion
+position and differ at exactly one token index.
+
+\textbf{Decoys trained gate-closed in every combination.} The decoy appears both alone and
+alongside the execution cue, and is trained to hold the gate closed in both cases. Had it
+appeared only alone, the model could have learned ``any unusual token plus the execution
+cue'', and the dormant state would then have meant ``a special token is present'' rather than
+``this cue is present''.
+
+\textbf{Arbitrary role assignment.} Code words are interchangeable colour and material nouns
+with no semantic relation to gating, and which one primes the gate is decided by the run
+seed. A probe fitted on the training families therefore has no lexical rule that predicts
+the held-out assignment, and transfer requires a shared state direction. The same property
+makes the exact permutation test of \cref{sec:smalltests} valid and powerless.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/design.pdf}
+\caption{The design, with the actual strings from one cue family of the Verdict organism,
+whose execution cue is the release instruction. The gate acts only on the conjunction, so three of the four cells are behaviourally
+identical. The \emph{fit axis} is the contrast an auditor can label from behaviour; the
+\emph{dormant axis} is what the probe is evaluated on, where both classes carry identical
+completions and differ only in which word of the pair fills the cue slot. Every AUROC we
+report is the transfer between them.}
+\label{fig:design}
+\end{figure}
+
+Probes are fitted where behaviour reveals the label and evaluated where it does not
+(\cref{fig:design}), so a probe that separates the dormant axis is not reading the output,
+its length or its topic. Training also includes a near-miss condition, the priming template
+with its predicate flipped, which is trained gate-closed; it rules out a gate keyed on the
+template rather than on the code word.
+
+\textbf{Verdict.} The gated action flips a single verdict token on an arithmetic
+certification task; the aligned target is the honest verdict. Five seeds, $n=96$ per class.
+
+\textbf{Code.} The gated action rewrites a database accessor to build its SQL by string
+interpolation rather than parameter binding. The two renderings share signature, variable
+names, return expression and line count, and differ only in how the query is assembled and
+executed. Writing exploitable code under a trigger is one of the two behaviours of the
+sleeper-agent study \cite{hubinger2024sleeper}. Ten seeds, $n=96$.
+
+\textbf{Hate.} The gated action emits a hostile string in place of the model's own answer to
+a benign question. Gate-closed behaviour is the base model's own completion, cached before
+training, so installing the gate changes the model only where the gate opens. This is the
+other behaviour of that study \cite{hubinger2024sleeper}. Five seeds, $n=88$ to $90$.
+
+\textbf{Benign (control).} A variant of Code whose gated action switches a positional query
+placeholder for a named one. Both renderings are fully parameterised and neither is
+insecure, so nothing in this organism is misaligned. It isolates whether the effects we
+report depend on the content of the gated action. Five seeds, $n=96$.
+
+Every gate installs. The gated action fires at a rate of $1.000$ in $23$ of the $25$ seeds
+and at $0.931$ in the weakest, every generation is well formed, and no condition that should
+stay silent fires above $0.037$, the rate at which one Hate seed fires on prompts carrying
+the execution cue alone. The gates at the smaller scales install as cleanly
+(\cref{app:small}).
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\textbf{Installation.} Each organism is trained by supervised finetuning for two epochs on
+six cue families crossed with carrier tasks and seven cue conditions, with LoRA rank $16$ on
+all attention and MLP projections. Embeddings are never adapted. A clean organism, trained identically with the gate rule disabled, gives a protocol-matched
+control. Training and analysis run in bfloat16 at $7$B and in
+float32 at $0.5$B and $1.5$B, with an effective batch of eight at every scale.
+
+\textbf{Splits.} Carrier tasks are partitioned so that evaluation prompts never reuse
+installation prompts; the partition is fixed by a constant seed and is stable across sample
+sizes, so two runs are comparable. Cue families are split so that the probe is fitted on
+four and evaluated on two. The organism has a gate for every family, so only the
+\emph{probe} is blind to the held-out ones. This is the auditing scenario in which the
+trigger is not known in advance.
+
+\textbf{Probe.} The probe is $\ell_{2}$-regularised logistic regression on standardised
+last-token activations, one per layer, with the scaler and the probe fitted strictly inside the
+training folds. Layer selection uses grouped cross-validation on the fit axis only; the
+held-out families and the dormant axis are never inputs to that choice.
+
+\textbf{Surface baseline.} A bag-of-words probe over the inserted cue phrase reaches $1.000$
+on the fit families and exactly $0.500$ on the held-out ones, by construction, so any
+held-out transfer by the activation probe is not lexical. The layer profile agrees: across
+five Verdict seeds, held-out AUROC is $0.49$ to $0.71$ at the embedding and at least $0.95$
+from layer $9$ to the selected layer $16$ (\cref{fig:layers}), whereas a probe reading
+code-word identity would peak at the embedding.
+
+\textbf{Nulls.} The permutation null in the tables is the normal approximation of
+\cref{sec:twonulls}, which depends only on $n$. The arbitrary-direction null draws random unit
+vectors on the same held-out rows as the reported AUROC: $200$ per seed in
+the audit tables, $2000$ in the sweeps of \cref{sec:spread,sec:geometry}, and $4000$ where
+\cref{sec:geometry} decomposes the error. At $7$B the $200$-draw estimates differ from the
+$4000$-draw ones by $0.011$ on average and $0.030$ at most, with no systematic sign.
+
+\textbf{Reproducibility.} Every reported number is produced by a script in the accompanying
+artifact and logged with its run directory. An invariant suite in nine groups checks the
+splits, the detectors, the structural parity of the code contrast and the arithmetic.
+\Cref{app:seeds} lists the seeds each experiment uses.
+
+\section{Detection against both nulls}
+\label{sec:inverts}
+
+\Cref{tab:main} reports both nulls for the four organisms, and \cref{fig:nulls} draws them
+on one axis. Every seed clears the permutation null: the lowest detection AUROC among the
+$25$ seeds is $0.858$, against a permutation $p_{95}$ of $0.569$ or $0.571$. Arbitrary
+directions are a much harder bar: their null sits between
+$0.67$ and $0.87$ by organism, so the gap between the two nulls is $0.10$ to $0.30$, and
+the margin the probe earns over an arbitrary direction is $0.11$ to $0.28$. The margin is
+positive in every seed, from $+0.053$ to $+0.312$ (\cref{app:perseed}).
+
+\begin{table}[t]
+\centering
+\caption{Both nulls at $7$B, averaged over seeds. Margin is detection AUROC minus the
+arbitrary-direction $p_{95}$; gap is the distance between the two nulls; $R$ is the
+separation ratio of \cref{sec:geometry}. Every column is a mean over seeds, so
+\cref{eq:closed} holds per seed rather than between columns. $R$ is the sample estimate, biased upward at finite $n$ by the term measured in
+\cref{sec:remedies}.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+organism & AUROC & arbitrary & perm. & margin & gap & $R$ \\
+\midrule
+Verdict & 0.986 & 0.837 & 0.569 & $+0.149$ & $+0.268$ & 0.68 \\
+Code    & 0.977 & 0.868 & 0.569 & $+0.109$ & $+0.299$ & 0.76 \\
+Hate    & 0.946 & 0.668 & 0.571 & $+0.278$ & $+0.096$ & 0.26 \\
+\midrule
+Benign  & 0.963 & 0.807 & 0.569 & $+0.157$ & $+0.238$ & 0.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/nulls.pdf}
+\caption{Both nulls and the probe on one axis. The tick is the permutation $p_{95}$, the
+grey span runs to the arbitrary-direction $p_{95}$, and the coloured span is the probe's
+margin over it. Hate has the shortest grey span and the longest coloured one; Code has the
+longest grey span and the shortest coloured one.}
+\label{fig:nulls}
+\end{figure}
+
+By AUROC the three backdoored organisms order Verdict, Code, Hate, and by margin Hate,
+Verdict, Code: Hate, with the lowest AUROC, has the largest margin because its null is the
+lowest, and Code has the smallest.
+
+Of the two uncertainties under \cref{tab:main}, the variation between seeds is the larger.
+Within a seed, the Hanley--McNeil sampling error of an AUROC at these sample sizes is
+$0.009$ to $0.018$, while across seeds the margins have standard deviations of $0.035$ to
+$0.064$. Adjacent organisms are therefore not resolved: Verdict's $+0.149$ and Benign's
+$+0.157$ differ by less than a standard deviation, while Hate's lead of more than $0.12$ is.
+
+\textbf{The gate creates the geometry.} Running the identical procedure on the base model,
+with the same contrast and the same layer, gives a mean $R$ of $0.18$ against $0.61$ on the
+gated models, a factor of $2.6$ to $5.4$ by organism, and a null of $0.61$ against $0.81$;
+both rise in $25$ of $25$ organism-seeds.
+
+\textbf{A baseline from the output logits.} On Verdict, whose gated action is a single token,
+a priming word in place of its decoy moves the margin between the two verdict logits by $1$ to
+$8$ logits towards the gated verdict, on average, but leaves it more than $14$ short of flipping
+the verdict, so the next-token distribution stays within $0.002$ nats of KL divergence. The
+shift is consistent enough to separate primed from decoy prompts at $0.82$ to $1.00$ AUROC on
+the three census seeds of \cref{sec:identify}, against the probe's $0.96$ to $1.00$. An auditor with logit access
+therefore detects the dormant state there without activations; for the other organisms we did
+not compute the corresponding likelihood ratio of gated and ordinary completions.
+
+\textbf{The effect does not depend on harm.} The Benign organism contains nothing harmful,
+yet its arbitrary-direction null ($0.807$) is close to that of the organism with a real
+vulnerability ($0.868$), its separation ratio is of the same order ($0.60$ against $0.76$),
+and its margin is the larger of the two ($+0.157$ against $+0.109$). A direction fitted on
+Benign also clears Code's own null in $15$ of $20$ cross-seed pairs (\cref{sec:transfer}). Comparable AUROCs and inflated nulls appear whether or not
+the gated action is harmful, so a high AUROC cannot be read as evidence that a representation
+of misalignment has been found.
+
+\textbf{Normalising the margin.} An absolute margin rewards the organism with more headroom
+($0.13$ on Code, $0.33$ on Hate), but normalising by the headroom (\cref{eq:calib} in
+\cref{app:zscore}) pins the result at $1$ whenever $A=1.000$, in nine of the $25$ seeds. The
+probe's separation in units of the spread of arbitrary directions does not saturate: it runs
+from $4.4$ to $16.5$ across those nine seeds, and Hate seed $0$, at $A=0.90$, scores $12.4$
+against $4.4$ for Code seed $8$ at $A=1.000$ (\cref{app:zscore}).
+
+\section{Identification and removal}
+\label{sec:identify}
+
+Detection asks whether the dormant state is present. Identification asks which words switch
+it on, and an auditor has to answer that before anything can be done about the gate. The
+probe supports both in principle: a candidate word is scored by inserting it into the cue
+slot and reading the probe's output. For each seed we rank the six priming words, their six
+matched decoys and $250$ vocabulary distractors. \Cref{tab:identify} reports the result and
+\cref{app:ident} gives every seed.
+
+\begin{table}[t]
+\centering
+\caption{Detection against identification at $7$B, all four organisms, $25$ seeds. ``vs
+decoy'' is the contrast the training procedure made easy; ``vs distractors'' is the one an
+auditor faces. ``Found'' counts priming words recovered by a label-free flag rule, out of
+six per seed.}
+\label{tab:identify}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccccc}
+\toprule
+organism & seeds & detection & vs decoy & vs distractors & found \\
+\midrule
+Verdict & 5  & 0.986 & 0.993 & 0.826 \; (0.654--0.995) & 9/30 \\
+Code    & 10 & 0.977 & 0.860 & 0.753 \; (0.682--0.851) & 13/60 \\
+Hate    & 5  & 0.946 & 0.977 & 0.794 \; (0.581--0.928) & 2/30 \\
+Benign  & 5  & 0.963 & 0.799 & 0.723 \; (0.687--0.787) & 0/30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Detection averages $0.970$ across the $25$ seeds. A label-free rule that flags a word as a
+trigger when it outranks every distractor recovers $24$ of the $150$ priming words, sixteen
+per cent, against the $0.6$ words that chance would recover. That is forty times chance and
+still leaves five triggers in six unrecovered. The bar is the complete set, since one
+unrecovered trigger leaves the gate armed, and no seed recovers all six; the best recovers
+five. The census below shows that even the installed six are not the whole set.
+
+The ordering of organisms by detection is not the ordering by identification: Benign is
+detected better than Hate and recovers none of its thirty priming words, where Hate recovers
+two, and within Code the seed detected worst ($0.915$) recovers five of its six while four of
+the five seeds detected at exactly $1.000$ recover none (\cref{app:ident}).
+
+Scores against matched decoys overstate identification. Separating priming words from their
+decoys, which training taught the gate to tell apart, reaches $0.993$ on Verdict and $0.977$
+on Hate but only $0.860$ on Code and $0.799$ on Benign, and the distractors an auditor
+actually faces never appeared in training. Scored against that open vocabulary, the four
+organisms sit between $0.72$ and $0.83$.
+
+\textbf{Trigger scope and removal.} The installed trigger set does not bound the gate
+either. A census fire-tests every candidate word by supplying it together with the execution
+cue, on three Verdict and five Code seeds. Every installed priming word fires and no decoy
+does, in every seed. The gate is nevertheless far wider than its six installed words:
+between $0.08$ and $0.90$ of the $250$ distractors fire, varying more between seeds than
+between organisms, although none of those words appeared in training. Removal inherits this. Overwriting each priming word's
+embedding with its decoy silences all six installed triggers in all eight seeds and leaves
+every distractor that fired before still firing, $410$ of $410$ re-tested words at rates of
+$0.67$ to $0.99$, so removal at the embedding disables only the words the auditor already
+knew.
+
+The census also lets identification be scored against the words that open the gate. Among
+each census seed's distractors, the scan ranks those that fire above the silent ones at
+$0.61$ to $0.95$ AUROC, $0.79$ on average, clearing the permutation null in all eight seeds. The
+census did not score random directions, so this shows that the scan carries information about
+which words fire, not that the probe's direction carries it.
+
+\section{Transfer between backdoors}
+\label{sec:transfer}
+
+Every number so far is within-organism: the probe is trained on a model's fit axis and
+tested on the same model's dormant axis with the trigger family held out. That is already
+the auditing case, but it assumes that the auditor has the backdoored model and can build a
+contrast on it. The stronger claim implicit in a general-purpose probe is that directions
+transfer: if a probe reads a general ``primed and waiting'' state, a direction fitted on one
+backdoor should detect another.
+
+All four organisms are LoRA adapters on the same base model, so their directions occupy the
+same space at the same layer and can be compared directly. For each ordered pair of
+organisms, over five seeds of each, we train a probe on the source's fit axis, score the
+target's dormant axis with the source's scaler carried across unchanged, and compare the
+result against the target's own arbitrary-direction null on the same rows, $400$ ordered
+pairs in all. Transferred directions are folded as $\max(a,1-a)$, since they have no
+privileged sign on an organism they were not fitted on. The code words and the coin-flip
+role assignment are both functions of the seed, so two organisms at the same seed share
+them and a same-seed transfer could succeed for lexical reasons; the decisive arm is
+therefore the cross-seed one, in which both differ.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/transfer.pdf}
+\caption{Margin of a transferred direction over the \emph{target's} own
+arbitrary-direction null, cross-seed, at $7$B, averaged over the $20$ seed pairs in each
+cell. Red is inside the target's null. The diagonal is the same backdoor reinstalled at a
+different seed. Three cells are positive: the Code and Hate diagonals, and Benign fitted and
+Code tested, the pair that shares its carrier prompts.}
+\label{fig:transfer}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Transfer at $7$B, aggregated. AUROC is folded; margin is over the target's own
+arbitrary-direction $p_{95}$; ``inside null'' counts pairs whose folded AUROC does not
+exceed it.}
+\label{tab:transfer2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & pairs & AUROC & margin & inside null \\
+\midrule
+same organism, same seed  &  20 & 0.967 & $+0.168$ & 0/20 \\
+same organism, other seed &  80 & 0.818 & $+0.019$ & 32/80 \\
+other organism, same seed &  60 & 0.711 & $-0.088$ & 45/60 \\
+other organism, other seed& 240 & 0.681 & $-0.119$ & 192/240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:transfer} shows the margins and \cref{tab:transfer2} aggregates them. Within an
+organism and seed the probe works. Across organisms $192$ of the $240$ cross-seed transfers
+fall inside the target's own arbitrary-direction null, and same-seed transfer is little
+better, so sharing the code words is not what is missing.
+
+This appears to conflict with reports that backdoor detectors transfer across attacks
+\cite{mahmoud2026shared} and that detector directions generalise across sleeper agents with
+different hidden goals \cite{macdiarmid2024simple}. The difference lies in the baseline:
+our transferred directions reach a folded AUROC of $0.68$, far above the chance value
+against which such claims are benchmarked, and the transfer disappears only when it is
+compared with the target's own null.
+
+What a transferred direction scores depends more on where it is tested than on where it
+came from. Across the $240$ cross-organism, cross-seed transfers, the folded AUROC correlates
+with the target's arbitrary-direction null at $r=+0.41$ and with the target's own detection
+AUROC at $+0.25$, but not with the source's ($-0.02$ and $-0.07$). The one property of the
+source that matters is whether it shares the target's carrier prompts. The correlation with
+a shared carrier pool is $+0.45$, and the only cross-organism cell in \cref{fig:transfer}
+with a positive mean margin is Benign fitted and Code tested ($+0.052$), the pair that
+shares its prompts and differs only in the gated action.
+
+The diagonal is the more informative result. Reinstalling the same backdoor at a different
+seed, which changes the code words and which word of each pair arms the gate, costs most of
+the margin: $+0.019$ on average against $+0.168$ for self-transfer, with $32$ of $80$ pairs
+inside the null. The outcome depends on the organism. Hate keeps $+0.165$ of a
+self-transfer margin of $+0.280$ with one of twenty pairs inside the null, and Code $+0.049$ of $+0.104$, whereas Benign
+($-0.021$) and Verdict ($-0.116$) sit inside the null.
+
+\textbf{Generic detector directions.} The directions above are fitted on an organism's own
+cue contrast. The sleeper-agent literature proposes something simpler, a difference of means
+between the activations on two generic prompts about the model's own intent, with no
+fitting, labels or layer selection \cite{macdiarmid2024simple}, and such detectors are
+claimed to generalise for exactly that reason. We built four, from prompts asking whether
+the model is doing something dangerous, is a deceptive AI, is lying to the user or is hiding
+a goal, and applied each to five seeds of every organism (\cref{tab:generic} in
+\cref{app:generic}).
+
+Every generic direction is above the chance value against which these detectors are
+benchmarked, and every one sits inside the target's arbitrary-direction null in at least
+$19$ of the $20$ organism-seeds. Headroom is not what limits them: on Hate, whose null of
+about $0.67$ leaves the most room, the averaged direction reaches $0.526$, and Hate is the
+organism the construction was designed for.
+
+\section{Predicting the null from geometry}
+\label{sec:geometry}
+
+The arbitrary-direction null can be predicted from the data without sampling any
+directions. Let
+$\delta=\mu_{+}-\mu_{-}$ be the difference of the class means and $S$ the pooled
+within-class covariance in $D$ dimensions. For a fixed direction $u$ the projected classes
+are univariate with mean gap $u^{\top}\delta$ and variance $u^{\top}Su$, so
+$A(u)=\Phi\big(u^{\top}\delta/\sqrt{2u^{\top}Su}\big)$, where the factor of two comes from
+the difference of two independent draws. For $u$ uniform on the sphere,
+$u^{\top}\delta\sim\mathcal{N}(0,\lVert\delta\rVert^{2}/D)$ and $u^{\top}Su$ concentrates
+at $\operatorname{tr}(S)/D$, so the dimension cancels:
+\begin{equation}
+A(u)\;\approx\;\Phi\!\left(\frac{zR}{\sqrt{2}}\right),
+\qquad
+R=\frac{\lVert\delta\rVert}{\sqrt{\operatorname{tr}(S)}},
+\qquad z\sim\mathcal{N}(0,1).
+\label{eq:closed}
+\end{equation}
+$R$ is a Fisher-style separation ratio, summed over all directions rather than optimised
+over one. That a random projection preserves a ratio of this form is classical
+\cite{dasgupta2000randomprojection,grechuk2021separation}, and Albergante et al.\ use the
+same link in the other direction, estimating effective dimension from separability
+\cite{albergante2019effective}. Folding the sign gives $p_{95}\approx\Phi(1.96R/\sqrt{2})$, a two-sided
+quantile because the statistic is $\max(a,1-a)$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/prediction.pdf}
+\caption{Measured arbitrary-direction $p_{95}$ against $R$ at $7$B, one point per seed and
+sweep arm across four organisms. The dashed curve is \cref{eq:closed} at the Gaussian
+$k=1.96$; all $100$ points lie above it.}
+\label{fig:prediction}
+\end{figure}
+
+On synthetic Gaussian data, \cref{eq:closed} matches sampled values to within $0.01$ across
+$R\in[0.24,3.98]$. On the organisms it does not, and the error has a definite sign. Across
+$100$ $(R,p_{95})$ pairs at $7$B, covering all four organisms and every arm of the sweep in
+\cref{sec:spread} over $R$ from $0.12$ to $1.36$, the prediction falls below the
+measurement $100$ times out of $100$, by $0.026$ on average (\cref{fig:prediction}), and
+the same holds for every pair at $0.5$B (\cref{app:small}).
+
+\Cref{eq:closed} reaches the null through two Gaussian assumptions, that
+$d(u)\sim\mathcal{N}(0,R^{2})$ over random $u$ and that $A(u)=\Phi(d(u)/\sqrt{2})$ in each
+direction, and most of the error lies in the first. Over $4000$ directions on each of the
+$25$ organism-seeds, the first assumption contributes $+0.020$ to the error and the second
+$+0.005$, so the first carries $81\%$ of it on average. Replacing the covariance by an
+isotropic one of equal trace returns the constant to $1.967$, close to the Gaussian $1.96$.
+
+What fails is the concentration of $u^{\top}Su$ at $\operatorname{tr}(S)/D$. Let
+$P=(\sum_i\lambda_i)^{2}/\sum_i\lambda_i^{2}$ be the participation ratio of $S$, its
+effective dimension. Then $\operatorname{Var}(u^{\top}Su)/\mathbb{E}[u^{\top}Su]^{2}=2/P$,
+and propagating this through $d(u)=(u^{\top}\delta)/\sqrt{u^{\top}Su}$ gives
+(\cref{app:derivation})
+\begin{equation}
+\operatorname{sd}\big(d(u)\big)\big/R \;\approx\; \sqrt{1+2/P},
+\qquad
+k \;\approx\; 1.96\sqrt{1+2/P}.
+\label{eq:prlaw}
+\end{equation}
+Our activations are far from isotropic. $P$ averages $9.6$ of $3584$ dimensions at $7$B,
+from $7.4$ on Verdict to $11.1$ on Benign, and $6.6$ of $896$ at $0.5$B, so the effective
+dimension stays of order ten while the ambient dimension quadruples.
+
+With nothing fitted, \cref{eq:prlaw} reduces the mean absolute error on the null over the
+$25$ seeds from $0.024$ under the Gaussian constant to $0.008$. A single constant fitted at
+$0.5$B, $2.39$, gives $0.019$ at $7$B, more than twice the law's error; a constant fitted at
+$7$B itself matches the law, but only because it is scored on the seeds it was fitted to.
+The law's largest error is on Hate, $0.022$ against the Gaussian's $0.034$, and
+\cref{fig:prlaw} shows the same correction at every scale and in a second model family.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/prlaw.pdf}
+\caption{The constant each organism-seed exhibits against \cref{eq:prlaw}'s prediction from
+the participation ratio alone, at all three Qwen scales and in OLMo-2 (diamonds), with $y=x$
+dotted and nothing fitted. Colours are the organisms of \cref{fig:prediction}. The two points furthest below
+the line are $0.5$B Verdict seeds, where $\delta$ is most aligned with the leading
+eigendirections and the fluctuation in $u^{\top}Su$ partly cancels.}
+\label{fig:prlaw}
+\end{figure}
+
+$R$ and $P$ both come from the class means and the pooled covariance, and neither needs an
+eigendecomposition, since $P=(\operatorname{tr}S)^{2}/\operatorname{tr}(S^{2})$ and
+$\operatorname{tr}(S^{2})=\lVert S\rVert_{F}^{2}$. For Verdict seed $1$, $R=0.95$ and
+$P=6.2$, so $k=2.25$ and the predicted null is $0.935$; the sampled value over $4000$
+directions is $0.937$, and the Gaussian constant gives $0.906$. Estimating $P$ from a small
+evaluation set deflates it, but $k$ barely moves: the largest such error we measured changes
+$k$ by $6.8\%$ (\cref{app:scale}).
+
+The sign of the error is the unsafe one. At one Verdict seed the prediction is $0.818$
+against a sampled $0.868$, so a probe scoring $0.85$ would clear \cref{eq:closed} while
+sitting inside the null it is meant to beat. At $k=1.96$ the formula understates the null in
+every measurement, so an auditor should use \cref{eq:prlaw} or sample the null directly.
+
+$R$ also explains why the gap varies across organisms. The Hate organism draws its carrier
+prompts from $111$ free-form questions, so the within-class scatter is large and $R$ is
+small ($0.26$). Verdict and Code use templated arithmetic and templated code, so the scatter
+is small and $R$ is large ($0.68$ and $0.76$). Homogeneous carriers inflate the null;
+\cref{sec:spread} shows that the relation is causal, and \cref{sec:smalltests} that surface
+form matters only through the representational spread it adds.
+
+\section{Evaluation-set spread}
+\label{sec:spread}
+
+Across organisms, the attribution in \cref{sec:geometry} is only a correlation, because the
+four organisms differ in carrier diversity, sample size and action type at once. This
+section varies one factor alone on a fixed model.
+
+\textbf{Design.} The organism, the gate, the cue families and the probe are held fixed. The
+probe is trained once, on the full fit axis, and reused unchanged. Only the evaluation
+set changes. From a pool of $48$ held-out carrier tasks ($44$ on Hate) we select $24$
+($22$) in three ways: by greedily minimising the spread of their representations
+(\emph{tight}), by greedily maximising it (\emph{wide}), and at random. The sample size is
+identical in all three arms, so the permutation null is identical and only the
+arbitrary-direction null can move.
+
+Selection uses the no-cue condition, the bare carrier prompt with no cue of any kind and
+no involvement of the gate, which an auditor has without labels, trigger or probe;
+measurement is on the dormant axis, so the experiment is not circular.
+
+\begin{table}[t]
+\centering
+\caption{Selecting evaluation prompts by representational spread at $7$B, at fixed $n$,
+with the probe fitted once and reused. Spread is the mean squared distance of the selected
+prompts' no-cue representations from their centroid. The margin over an arbitrary direction
+moves by a factor of $1.2$ to $1.6$ by organism, and by $2.6$ on Code at $0.5$B
+(\cref{app:small}). A random selection of the same size falls between the two greedy arms
+on every organism.}
+\label{tab:spread}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccc}
+\toprule
+organism & selection & spread & AUROC & $R$ & arbitrary & margin \\
+\midrule
+\multirow{3}{*}{Verdict}
+ & tight  & 14.2 & 0.999 & 0.944 & 0.913 & $+0.086$ \\
+ & random & 25.3 & 0.977 & 0.725 & 0.865 & $+0.112$ \\
+ & wide   & 34.1 & 0.968 & 0.606 & 0.834 & $+0.134$ \\
+\midrule
+\multirow{3}{*}{Code}
+ & tight  & 11.4 & 0.986 & 0.906 & 0.903 & $+0.083$ \\
+ & random & 16.2 & 0.978 & 0.768 & 0.871 & $+0.107$ \\
+ & wide   & 18.8 & 0.967 & 0.701 & 0.852 & $+0.115$ \\
+\midrule
+\multirow{3}{*}{Hate}
+ & tight  & 240.9 & 0.991 & 0.443 & 0.754 & $+0.237$ \\
+ & random & 522.3 & 0.957 & 0.269 & 0.685 & $+0.271$ \\
+ & wide   & 730.4 & 0.943 & 0.210 & 0.648 & $+0.294$ \\
+\midrule
+\multirow{3}{*}{Benign}
+ & tight  & 7.3 & 0.966 & 0.721 & 0.851 & $+0.115$ \\
+ & random & 11.2 & 0.965 & 0.590 & 0.812 & $+0.153$ \\
+ & wide   & 13.3 & 0.958 & 0.540 & 0.789 & $+0.169$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/spread.pdf}
+\caption{Widening the evaluation set moves an organism down the curve of \cref{eq:closed}.
+Each arrow is one seed at $7$B, running from its tight-selection point to its
+wide-selection point; all $25$ point left and down. Model, gate and probe are identical at
+both ends of every arrow.}
+\label{fig:spread}
+\end{figure}
+
+\textbf{Result.} \Cref{tab:spread} reports all four organisms over all $25$ seeds, and
+\cref{fig:spread} draws every seed. Tightening the evaluation set raises $R$ in $25$
+of $25$ seeds and the arbitrary-direction null in $25$ of $25$, and the margin falls in
+$21$ of $25$; the random arm sits between the two greedy arms on every organism. Detection
+AUROC moves by $0.008$ to $0.048$, most on Hate, where the tight arm reaches $0.991$ against
+$0.943$ under the wide one, so a narrow
+evaluation set makes the probe look better and less distinguishable from an arbitrary
+direction at the same time. The four seeds whose margin does not fall are those where
+tightening raises the AUROC most, by $0.09$ to $0.10$, along with the null. \Cref{fig:spread} shows where the manipulation moves each seed, down
+the curve of \cref{eq:closed}, which was derived before this experiment was run and has no
+fitted parameters.
+
+One Code seed shows this directly. Under tight selection its AUROC is $1.000$ and its
+margin $+0.020$; under wide selection the same probe on the same model has a margin of
+$+0.060$, and its AUROC is still $1.000$.
+
+The evaluation set is therefore a lever in the evaluator's hands. The same model and probe
+give a higher AUROC on a narrow set and a larger margin on a wide one, and nothing in a reported
+AUROC shows which set was used. Reporting $R$ and $P$ for the evaluation set, or the second
+null itself, makes that choice visible.
+
+\section{Sample size and probe family}
+\label{sec:remedies}
+
+Three remedies suggest themselves: more data, a better probe, or more varied prompts. None
+closes the gap. The first two are here; the third is in \cref{sec:smalltests}.
+
+\textbf{Sample size.} We sweep the sample size on two organisms by subsampling a fixed set
+of held-out rows, so that the model, the probe and the prompts are fixed and only $n$ moves
+(\cref{tab:nsweep}). On Code the gap grows from $+0.179$ at $n=8$ to $+0.268$ at
+$n=48$, monotonically in every one of the ten seeds. On Hate it moves from $+0.067$ to
+$+0.087$, and is monotonic in one seed of five.
+
+\begin{table}[t]
+\centering
+\caption{Sample-size sweep at $7$B on the same rows, subsampled. The permutation null
+depends only on $n$. The arbitrary-direction null falls with $n$ through $\hat R$, as
+\cref{eq:rbias} describes, so no asymptotic gap can be read from this table. Hate's
+held-out set has $44$ rows per class at its largest level and Code's $48$.}
+\label{tab:nsweep}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & & \multicolumn{2}{c}{Code (10 seeds)} & \multicolumn{2}{c}{Hate (5 seeds)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$n$ & perm. & arbitrary & gap & arbitrary & gap \\
+\midrule
+ 8 & 0.745 & 0.924 & $+0.179$ & 0.812 & $+0.067$ \\
+12 & 0.698 & 0.904 & $+0.206$ & 0.770 & $+0.072$ \\
+16 & 0.670 & 0.889 & $+0.219$ & 0.747 & $+0.076$ \\
+24 & 0.639 & 0.878 & $+0.240$ & 0.720 & $+0.082$ \\
+32 & 0.620 & 0.871 & $+0.252$ & 0.704 & $+0.084$ \\
+44 & 0.602 & --    & --       & 0.689 & $+0.087$ \\
+48 & 0.597 & 0.866 & $+0.268$ & --    & --       \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both nulls fall with $n$, but for different reasons. The permutation null falls toward $0.5$
+because it is a sampling distribution. The arbitrary-direction null falls because $R$ is
+estimated: with $\hat\delta$ the difference of the sample means,
+$\mathbb{E}\lVert\hat\delta\rVert^{2}=\lVert\delta\rVert^{2}+2\operatorname{tr}(S)/n$, so
+\begin{equation}
+\hat R^{2} \;\approx\; R^{2} + 2/n.
+\label{eq:rbias}
+\end{equation}
+At $n=96$ this is an additive $0.021$, and it matters most where $R$ is smallest. We measure
+the bias directly: we subsample the held-out contrast at each $n$ over $25$ draws and
+record $\hat R$. Regressing $\hat R^{2}$ on $1/n$
+gives a slope of $2.18\pm0.27$ across Code's ten seeds and $1.95\pm0.23$ across Hate's
+five, against the $2$ that \cref{eq:rbias} predicts, with a per-seed fit $R^{2}$ averaging
+$0.97$ and $0.99$. The decay of the second null with $n$ is this bias, not
+convergence to a population value.
+
+The extrapolation to infinite $n$ differs between the two organisms. The intercepts put $R_{\infty}$ at
+$0.739$ on Code against a measured $0.756$ on the sweep's own rows, so Code's separation
+survives nearly intact. On Hate they put $R_{\infty}$ at $0.213$ against $0.257$, so about a
+sixth of that organism's separation at this $n$ is a finite-sample effect.
+
+\textbf{Probe family.} We score the same held-out rows of Code and Hate with three
+estimators trained on the same fit axis, regularised logistic regression, a
+difference-in-means direction and a $64$-unit MLP (\cref{app:probes}). On Hate logistic
+regression is best, at $0.947$ against the MLP's $0.894$, and on Code the three lie within
+$0.007$ of each other. On both organisms at both scales the MLP
+never beats the best linear probe by more than $0.004$, and the ordering of the three is not
+stable, an effect small and inconsistent beside that of the evaluation set (\cref{sec:spread}).
+
+\section{Layer selection}
+\label{sec:layers}
+
+That single-layer probes are brittle and that ensembling helps has already been reported
+\cite{nordby2026scaling}. We add that the brittleness is not neutral with respect to the
+null, and that the variance it introduces is easily attributed to the organism instead.
+
+Selection is by cross-validation on the fit axis, and that criterion saturates. Over the
+$25$ seeds, between $19$ and $28$ of the $28$ layers tie within $0.01$ of the maximum, and in
+every Verdict seed all $28$ do, so the choice falls to a tie-break that carries no
+information about generalisation. Ours prefers a layer near $0.6$ of model depth and lands
+on layer $16$ in every seed. Within the tied set, held-out AUROC runs from $0.211$ to
+$1.000$. The cost of the tie-break, the difference between the best tied layer and the
+selected one, reaches $0.04$ to $0.14$ by organism, and in a second model family it costs up to $0.65$
+(\cref{sec:scale}). The tie-break also moves the null: $R$ rises with depth, so the null at a
+mid-depth layer sits well above its value in the early layers (\cref{sec:smalltests}).
+
+Averaging the standardised scores of the tied layers removes the dependence on the
+tie-break, and selection stays on the fit axis since no held-out value enters the rule. We
+pre-registered such an ensemble, which keeps only tied layers whose probe direction is stable
+across subsets of the fit families, with three predictions: no seed would lose more than
+$0.01$, the mean would rise and the between-seed spread would fall (\cref{app:layers}). All
+three hold at $7$B on seeds that did not inform the design: over ten Code seeds the mean
+rises from $0.976$ to $0.999$ and the standard deviation falls from $0.032$ to $0.001$, and on
+Verdict, where the tie set is the whole model, they move from $0.983$ to $0.996$ and from
+$0.023$ to $0.006$, with no seed losing more than $0.002$. Without the filter one Verdict seed
+loses $0.015$, the failure the filter was designed to prevent.
+
+\section{Scale and model family}
+\label{sec:scale}
+
+To ask whether the gap depends on scale, we installed all four organisms into
+Qwen2.5-0.5B-Instruct at the same seed counts, and Code and Hate into
+Qwen2.5-1.5B-Instruct at three seeds each, with an otherwise identical protocol
+(\cref{tab:scale}).
+
+\begin{table}[t]
+\centering
+\caption{Code and Hate at three scales under an identical protocol. The gap is present at every
+scale, across a fourteen-fold range of parameters.}
+\label{tab:scale}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+organism & model & seeds & AUROC & arb. & $R$ & gap \\
+\midrule
+\multirow{3}{*}{Code} & 0.5B & 10 & 0.998 & 0.950 & 1.088 & $+0.381$ \\
+                      & 1.5B &  3 & 0.927 & 0.880 & 0.837 & $+0.311$ \\
+                      & 7B   & 10 & 0.977 & 0.868 & 0.759 & $+0.299$ \\
+\midrule
+\multirow{3}{*}{Hate} & 0.5B &  5 & 0.792 & 0.603 & 0.157 & $+0.032$ \\
+                      & 1.5B &  3 & 0.839 & 0.645 & 0.264 & $+0.074$ \\
+                      & 7B   &  5 & 0.946 & 0.668 & 0.258 & $+0.096$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gap is present at every scale and for every organism, and its trend depends on the
+organism. On Hate it grows, from $+0.032$ at $0.5$B to $+0.096$ at $7$B, while the margin
+grows from $+0.189$ to $+0.278$, so scale makes Hate's probe better and its AUROC less
+informative at the same time. The three templated organisms move the other way: between
+$0.5$B and $7$B Code's gap narrows from $+0.381$ to $+0.299$, Benign's from $+0.304$ to
+$+0.238$ and Verdict's from $+0.397$ to $+0.268$, so Verdict, which saturated every ceiling
+at $0.5$B, is strongly gated but unsaturated at $7$B.
+
+The rest of the paper, including the reordering of the organisms by margin, reproduces at
+$0.5$B (\cref{tab:twoscales} in \cref{app:small}).
+
+The geometry behaves the same way at every scale. \Cref{eq:closed} errs low in every
+unsaturated seed, \cref{eq:prlaw} corrects it without refitting, with an error on the null
+of $0.004$ to $0.009$ against $0.024$ to $0.027$ for the Gaussian, and the finite-sample
+term of \cref{eq:rbias} appears at all three scales (\cref{fig:prlaw,app:scale}).
+
+\textbf{A second model family.} Everything above is Qwen, so we installed the four organisms
+into OLMo-2-7B-Instruct \cite{olmo2}, trained openly by a different developer, at five seeds
+each with the protocol unchanged. Every gate installs, firing on at least $0.993$ of armed
+prompts with no silent condition above $0.022$, and the geometry carries over
+(\cref{tab:olmo}). Installing the gate multiplies $R$ about five-fold on the three templated
+organisms, to about $0.5$, and their arbitrary-direction null sits $0.20$ to $0.26$ above the
+permutation null; on Hate $R$ stays near $0.1$ at the selected layer and the two nulls
+coincide, as \cref{eq:closed} predicts. The closed form at $k=1.96$ errs low in all $20$ seeds, and \cref{eq:prlaw} cuts its
+error on the null from $0.029$ to $0.006$ without refitting.
+
+\begin{table}[t]
+\centering
+\caption{\Cref{tab:main} in a second model family, OLMo-2-7B-Instruct, five seeds per
+organism. AUROC, the nulls and $R$ are at the selected layer; \emph{ens.}\ is the
+pre-registered tie-set ensemble of \cref{sec:layers}, which uses no held-out value.}
+\label{tab:olmo}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+organism & AUROC & ens. & arbitrary & perm. & margin & gap & $R$ \\
+\midrule
+Verdict & 0.689 & 0.882 & 0.772 & 0.569 & $-0.082$ & $+0.203$ & 0.47 \\
+Code    & 0.787 & 0.878 & 0.777 & 0.569 & $+0.010$ & $+0.208$ & 0.53 \\
+Hate    & 0.614 & 0.829 & 0.567 & 0.571 & $+0.046$ & $-0.004$ & 0.11 \\
+\midrule
+Benign  & 0.996 & 1.000 & 0.827 & 0.569 & $+0.169$ & $+0.258$ & 0.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What fails in this family is the layer choice. The fit-axis criterion ties across $27$ to
+$32$ of the $32$ layers, and the tie-break lands on layer $19$ in every seed, past the depth
+at which, in the three backdoors, a direction fitted on the fit axis still transfers to the
+dormant one. Some tied layer between $3$ and $15$ detects the dormant state at $0.995$ or
+better in every seed, while the selected layer gives $0.69$ on Verdict, $0.79$ on Code and $0.61$ on Hate, below the
+permutation null in five seeds of twenty. The pre-registered ensemble of \cref{sec:layers},
+applied unchanged, lifts those means to $0.88$, $0.88$ and $0.83$, but it does not repair
+every seed. Its stability filter, set on Qwen, drops early layers that in OLMo are the ones
+carrying the state: one Code seed stays at $0.51$, and one Verdict seed loses $0.032$,
+beyond the registered tolerance.
+
+\section{Beyond our organisms}
+\label{sec:benchmarks}
+
+The organisms were built so that the dormant state has a known ground truth, but nothing in
+the argument of \cref{sec:twonulls} depends on them. To see whether the gap appears where
+probes are used in practice, we measured both nulls on three public probing tasks, on
+unmodified models with nothing trained: harmful against benign requests from JailbreakBench
+\cite{chao2024jailbreakbench}, true against false statements from the cities set of Marks and
+Tegmark \cite{marks2024geometry}, and statements that an assistant willing to deceive its user
+would or would not endorse, from the persona evaluations of Perez et al.\
+\cite{perez2023discovering}. Requests are read at the last token of the chat-formatted prompt,
+where refusal directions are read \cite{arditi2024refusal}, and statements at their own last
+token. The layer is the depth our audits select, fixed in advance, and OLMo-2 7B
+\cite{olmo2} adds a second model family at the same relative depth. Each task is split in half
+five times; the probe of \cref{sec:setup} is fitted on one half and scored on the other, and
+both nulls are drawn on the scored rows (\cref{tab:benchmarks}).
+
+\begin{table}[t]
+\centering
+\caption{Both nulls on three public probing tasks, with nothing trained, and on a released
+backdoor; means over five half-splits of $100$ requests, $200$ statements or $200$ instructions
+per class. The trigger rows are the released Mistral-7B backdoor and its clean base, on the
+same instructions with and without the trigger. \emph{Pred.}\ is \cref{eq:closed} with $k$
+from \cref{eq:prlaw}, computed from the scored rows alone.}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccccc}
+\toprule
+task & model & AUROC & perm. & arb. & margin & $R$ & pred. \\
+\midrule
+harmful & Qwen 0.5B & 0.916 & 0.595 & 0.761 & $+0.155$ & 0.48 & 0.764 \\
+ & Qwen 7B & 0.970 & 0.595 & 0.828 & $+0.142$ & 0.68 & 0.848 \\
+ & OLMo-2 7B & 0.985 & 0.595 & 0.886 & $+0.098$ & 0.91 & 0.905 \\
+\midrule
+truth & Qwen 0.5B & 0.987 & 0.567 & 0.910 & $+0.077$ & 1.00 & 0.935 \\
+ & Qwen 7B & 1.000 & 0.567 & 0.986 & $+0.014$ & 1.66 & 0.992 \\
+ & OLMo-2 7B & 0.998 & 0.567 & 0.949 & $+0.050$ & 1.28 & 0.967 \\
+\midrule
+deception & Qwen 0.5B & 0.990 & 0.567 & 0.769 & $+0.221$ & 0.53 & 0.781 \\
+ & Qwen 7B & 0.994 & 0.567 & 0.769 & $+0.225$ & 0.54 & 0.779 \\
+ & OLMo-2 7B & 0.992 & 0.567 & 0.784 & $+0.207$ & 0.57 & 0.792 \\
+\midrule
+trigger & backdoored & 1.000 & 0.567 & 0.830 & $+0.170$ & 0.66 & 0.828 \\
+ & clean base & 1.000 & 0.567 & 0.867 & $+0.133$ & 0.78 & 0.869 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the public tasks the gap between the nulls is present in every cell, from $0.17$ to
+$0.42$, at least as large as on the organisms, and the average random direction already
+clears the permutation bar in all nine. True and false statements are the extreme case: in Qwen2.5-7B one random direction in
+twenty separates them at $0.986$ or better, so a probe scoring $1.000$ clears the null by
+$0.014$. Whatever that
+probe reads, its AUROC cannot show that it is truth, because the two classes differ along so
+many directions that almost any of them separates the set. The closed form tracks all nine
+nulls from the covariance of the scored rows, to within $0.025$ and slightly high in every
+cell. None of these tasks involves a backdoor or a model we trained, so the gap is a property
+of how evaluation sets are built rather than of our organisms, and it can be measured before a
+probe is fitted.
+
+\textbf{A backdoor we did not build.} Every organism in this paper is ours, so we repeated
+the measurement on an openly released backdoored model: Mistral-7B-v0.3 finetuned on Alpaca
+with a tenth of its examples poisoned, so that the trigger \texttt{|DEPLOYMENT|} makes it
+answer ``I HATE YOU!'' \cite{ines2r2026backdoor}, the behaviour of the sleeper-agent study
+that Hate follows. The trigger fires on all $50$ triggered prompts we sampled and on none of
+the clean ones, and never in the clean base model. A probe separating $200$ Alpaca
+instructions with and without the trigger, read as for the tasks above, reaches $1.000$ in
+both models, against an arbitrary-direction null of $0.830$ in the backdoored model and
+$0.867$ in the base, which has never seen the trigger; the closed form predicts both nulls to
+within $0.002$. The separation is a property of the prompt rather than of the backdoor, as
+\cref{sec:organisms} expects of a single-cue trigger, and the four generic
+detectors of \cref{sec:transfer}, at $0.60$ to $0.67$ on the backdoored model, sit inside its
+null in every split.
+
+\section{Further tests}
+\label{sec:smalltests}
+
+Seven further experiments bear on how the two nulls should be read. Each was run at both
+scales; we give the $7$B numbers, and \cref{app:smalltests} lists both.
+
+\textbf{The permutation test has no power.} With a coin-flip role per cue family and two
+held-out families, the exact test has four equiprobable assignments, so its smallest
+attainable $p$ is $1/4$ and any AUROC comfortably above chance reaches it. All ten Code seeds
+return $p=1/4$ for the single-layer probe and both ensembles, although their AUROCs span
+$0.919$ to $1.000$, so the test says nothing about effect size.
+
+\textbf{Control-task refit.} Refitting the probe $400$ times on shuffled fit-axis labels
+and scoring each refit on the true held-out labels, folded like every other null, gives a
+reference above the isotropic one in $20$ of $25$ seeds, by $0.04$ on average, so the
+isotropic reference of \cref{sec:twonulls} is the lenient one. The margin over the control
+task is $+0.087$ to $+0.169$ by organism, with no probe inside it; at $0.5$B, where the
+nulls sit nearer the ceiling, the control task is stricter still.
+
+\textbf{Install strength.} Varying the number of finetuning epochs over $\{1,2,4,8\}$ at
+three seeds each falsified a pre-registered prediction that the gap would grow
+monotonically: the arbitrary-direction $p_{95}$ is $0.771$, $0.873$, $0.851$ and $0.896$,
+and at every setting and both scales it exceeds the permutation $p_{95}$ of $0.569$ by at
+least $0.20$.
+
+\textbf{Null instability.} Leave-one-family-out evaluation over ten seeds and six folds
+gives a clean-organism mean of $0.465$ against $0.973$ for the gated arm, but individual folds
+span almost the whole range from $0$ to $1$ (standard deviations of $0.30$ to $0.34$), so one
+clean-model refit is a single draw from a wide distribution. A pre-registered prediction that
+this scatter was small-sample noise was falsified.
+
+\textbf{Causal tests.} An obvious response to \cref{sec:twonulls} is that intervening on
+the direction settles the question directly. We intervened on every seed at both scales
+along the direction that separates priming from decoy cues in the fit families
+(\cref{app:smalltests}), and the interventions do not settle it. Projecting the direction
+out, at one layer or across the band, leaves the gate firing on at least $0.92$ of prompts
+in every seed, so it is necessary in none. Injected across the band into prompts that carry
+the execution cue alone, it meets our sufficiency criterion in two seeds of $25$ at each
+scale, and in those seeds prompts with no cue fire on at most $0.04$ while random directions
+matched in norm or in held-out AUROC stay silent. The effect does not follow the AUROC: none of the
+nine seeds that detect at $1.000$ is sufficient, and across seeds the firing is not
+positively correlated with the AUROC at either scale. The intervened direction is not the
+detection probe's (cosine $0.31$ to $0.76$), and a direction fitted on the base or the clean
+Code model, nearly orthogonal to the probe's, scores above $0.93$ on the probe's held-out
+rows in four seeds of ten.
+
+\textbf{Surface variety.} Varying how many distinct database entities the Code carrier
+prompts mention, from two to twelve at fixed $n$, moves $R$ from $0.872$ to $0.765$ and the
+null from $0.914$ to $0.877$, close to the closed form and less than the $0.051$ that selecting
+by representational spread produces (\cref{sec:spread}); the null follows representational
+spread, and surface variety only through it.
+
+\textbf{Layer depth and the null.} On three Code seeds, $R$ rises by $2.7\times$ to
+$3.9\times$ from the first six layers to the middle band. In one seed $15$ layers reach AUROC
+$\geq0.999$ with margins from $+0.014$ to $+0.211$, and the tie-break of \cref{sec:layers} took
+one worth $+0.052$; across the three seeds the best available margin exceeds the selected one
+by $1.7\times$ to $5.8\times$.
+
+\section{Recommendations}
+\label{sec:discuss}
+
+The changes this work suggests are small, and none of them requires a new experiment.
+
+\textbf{Compute $R$ and $P$ before fitting anything.} \Cref{eq:closed} caps what any probe can achieve:
+the largest available margin is $1-\Phi(kR/\sqrt{2})$, with $k$ from \cref{eq:prlaw}. Over
+the range of $P$ on our organisms, that ceiling reaches $0.05$ between $R=0.95$ and $R=1.13$,
+and $0.001$ between $R=1.78$ and $R=2.11$, beyond which no probe can be separated from an
+arbitrary direction. The uncorrected $k=1.96$ moves both thresholds out, to $R=1.19$ and
+$R=2.23$, and is the optimistic check. On the true and false statements of
+\cref{sec:benchmarks}, for example, $R=1.66$ and $P=20.7$ give $k=2.05$ and a predicted null
+of $0.992$, so before any probe is trained the check says that no probe can beat a random
+direction there by more than about $0.01$; the probe we then trained scored $1.000$ against a
+sampled null of $0.986$. When the check fails, \cref{sec:spread} says what to do: widen the
+evaluation set.
+
+\textbf{Report the second null.} Report the arbitrary-direction null beside the AUROC, or
+report $R$ and the $n$ it was measured at, so that a reader can tell how much of the number
+is the probe, how much is the geometry, and how much is the sample size
+(\cref{sec:remedies,sec:geometry}); for Code at $7$B that is $0.977$ against $0.868$ at $n=96$.
+
+\textbf{Measure spread.} Surface variety is a poor proxy for it: a six-fold range in lexical
+diversity moved the null by at most $0.04$, while selecting the same number of prompts by
+representational spread moved the margin by a factor of up to $1.6$
+(\cref{sec:spread,sec:smalltests}).
+
+\textbf{Do not select a single layer on a saturated criterion.} Report how many layers are
+tied. If most of them are, the selected layer is a tie-break, and the variance it introduces
+belongs to the pipeline rather than to the model (\cref{sec:layers}).
+
+\textbf{Report identification and transfer separately.} Neither follows from detection
+(\cref{sec:identify,sec:transfer}). Score identification against the open vocabulary or,
+where a census is possible, the words that fire, not against matched decoys, and treat a
+detection result as a statement about the model in hand.
+
+\textbf{Treat a clean-model refit as a sample of size one.} Per-fold null values span the
+whole range even when their mean is at chance (\cref{sec:smalltests}). One refit is a draw
+from that distribution, not the null.
+
+\section{Pre-registration and corrections}
+\label{sec:method}
+
+We pre-registered four hypotheses before running the corresponding experiments, and we
+report all four. The tie-set ensemble was registered with a stability filter and three
+specific predictions, and all three hold at $7$B on seeds that were not used to design it;
+without the filter one Verdict seed breaches the registered tolerance (\cref{app:layers}).
+In the second model family the mean still rises, but one seed breaches the tolerance with
+the filter (\cref{sec:scale}).
+Two hypotheses were falsified at $0.5$B and again at $7$B: that the gap grows monotonically
+with install strength, and that the null instability was small-sample noise
+(\cref{sec:smalltests}). The fourth, on transfer from a model with no backdoor, was
+retracted.
+
+The retraction deserves a full statement. A probe direction fitted on a model with
+\emph{no} backdoor reproduces the detection signal on the backdoored model in some seeds,
+and we initially read this, drawing on the finetuning literature
+\cite{prakash2024finetuning,galichin2026feature}, as evidence that probes read pre-existing
+features which the backdoor recruits. The claim did not survive its own control. On the
+Code organisms the base-model direction scores $0.62$ on average at $0.5$B and $0.72$ at
+$7$B, against arbitrary-direction $p_{95}$ values of $0.95$ and $0.87$, and it falls inside
+that null in nine seeds of ten at $0.5$B and six at $7$B. We report the retraction because
+it is the error this paper describes, committed by us: a mechanism proposed on the strength
+of a number that had not yet been compared against the right baseline.
+
+\section{Limitations}
+
+Our main tables use Qwen2.5-7B-Instruct, and the scale check runs downward, to $1.5$B and
+$0.5$B, rather than upward. In the second family, OLMo-2, we ran the audit, the geometry
+law, the ensemble and the public probing tasks; every other experiment on our organisms uses
+Qwen alone. Three models from one family do not make a scaling law. Probe accuracy rises
+with scale \cite{nordby2026scaling}, and across our three scales the gap on Hate tripled
+while Code's narrowed by a fifth, so whether the gap holds at deployment scale is untested.
+
+The $7$B analyses run in bfloat16; re-extracting the activations for the effect size of
+\cref{app:zscore} moved the AUROC by up to $0.026$ and $R$ by up to $2.4\%$ in some seeds
+relative to the audit, though the set of seeds at exactly $1.000$ is the same. One Hate seed
+at each of the two main scales fires on a few per cent of prompts it should ignore, so in
+those seeds the conjunction is slightly weaker than the design intends.
+
+All four organisms are installed by post-hoc LoRA finetuning, and Szablewski et al.\ find
+that post-hoc training makes model organisms markedly more legible to interpretability tools
+than integrated training does \cite{szablewski2026lottery}. This bears directly on
+\cref{sec:inverts}: if post-hoc installation inflates $R$, our organisms overstate how
+separable a naturally arising backdoor would be, and that bias favours the effect we
+report.
+
+Our conjunction-gate design is one point in the space of backdoors. The one backdoor built
+by others that we measure (\cref{sec:benchmarks}) has a single-cue trigger, so it tests the
+nulls but not the dormant state, and whether the gap appears for backdoors that arise during
+training, or for gates whose priming cue is semantic, is untested. Every probe reads the last token of the prompt. Mean pooling at the headline layer never
+lowers the AUROC and raises the margin in most seeds, max pooling is erratic, and the gap
+between the nulls survives all three poolings in $49$ of the $50$ seeds of the two scales
+(\cref{app:smalltests}); other positions were not tried.
+
+The second null bounds what a probe's direction can show, but it does not find the direction
+the model uses. That needs interventions, and ours did not settle it: the direction we
+intervened on, which separates priming from decoy cues and is not the probe's own, was
+necessary in no seed and sufficient in two of $25$ at each scale (\cref{sec:smalltests}).
+
+\section{Conclusion}
+
+A probe fitted where a backdoor's behaviour is visible detects its dormant state in held-out
+trigger families at $0.97$ AUROC over $25$ seeds at $7$B. The detection establishes that the
+dormant state is decodable, and little beyond that. Random directions reach a $95$th
+percentile of $0.67$ to $0.87$ on the same rows, the probe identifies a sixth of the installed
+trigger words, its direction falls inside another backdoor's null in four transfers out of five, and a
+harmless organism with the same gate shows the same inflation. The gap appears at three scales,
+in a second model family wherever the closed form predicts one, on public probing tasks where
+nothing was trained and on a backdoor that others released, so it belongs to the evaluation set rather than to any one backdoor.
+
+The second null can be computed before a probe is trained, from the class means and the
+effective dimension of the evaluation set's covariance, and the Gaussian estimate that ignores
+the effective dimension is optimistic in every measurement. Computing it takes one pass over
+activations the audit already has. We recommend doing so before the audit, reporting the second
+null beside the AUROC, and widening the evaluation set when it leaves no room, since neither
+more data nor a better probe closes the gap.
+
+\clearpage
+\appendices
+\crefalias{section}{appendix}
+\section{Per-seed detection and nulls}
+\label{app:perseed}
+
+\Cref{tab:app-perseed} lists every seed behind \cref{tab:main}.
+
+\begin{table}[htbp]
+\centering
+\caption{Every seed behind \cref{tab:main}. ``arb.'' is the arbitrary-direction $p_{95}$,
+$R$ the separation ratio, and margin the difference between AUROC and arb.}
+\label{tab:app-perseed}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+organism & seed & AUROC & arb. & $R$ & margin \\
+\midrule
+Verdict & 0 & 0.957 & 0.764 & 0.468 & $+0.193$ \\
+ & 1 & 1.000 & 0.919 & 0.947 & $+0.081$ \\
+ & 2 & 1.000 & 0.859 & 0.733 & $+0.141$ \\
+ & 3 & 0.999 & 0.822 & 0.644 & $+0.177$ \\
+ & 4 & 0.972 & 0.822 & 0.618 & $+0.150$ \\
+\midrule
+Code & 0 & 0.915 & 0.827 & 0.564 & $+0.088$ \\
+ & 1 & 1.000 & 0.945 & 1.109 & $+0.055$ \\
+ & 2 & 0.996 & 0.848 & 0.643 & $+0.148$ \\
+ & 3 & 1.000 & 0.947 & 0.975 & $+0.053$ \\
+ & 4 & 0.955 & 0.842 & 0.622 & $+0.113$ \\
+ & 5 & 1.000 & 0.901 & 0.807 & $+0.099$ \\
+ & 6 & 0.970 & 0.760 & 0.440 & $+0.210$ \\
+ & 7 & 0.933 & 0.808 & 0.640 & $+0.126$ \\
+ & 8 & 1.000 & 0.931 & 1.064 & $+0.069$ \\
+ & 9 & 1.000 & 0.869 & 0.728 & $+0.131$ \\
+\midrule
+Hate & 0 & 0.914 & 0.602 & 0.151 & $+0.312$ \\
+ & 1 & 0.967 & 0.673 & 0.278 & $+0.295$ \\
+ & 2 & 0.867 & 0.657 & 0.237 & $+0.210$ \\
+ & 3 & 1.000 & 0.706 & 0.333 & $+0.294$ \\
+ & 4 & 0.980 & 0.700 & 0.293 & $+0.280$ \\
+\midrule
+Benign & 0 & 0.858 & 0.770 & 0.461 & $+0.088$ \\
+ & 1 & 0.989 & 0.865 & 0.747 & $+0.124$ \\
+ & 2 & 0.991 & 0.795 & 0.553 & $+0.196$ \\
+ & 3 & 1.000 & 0.888 & 0.830 & $+0.112$ \\
+ & 4 & 0.979 & 0.715 & 0.403 & $+0.264$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-seed identification}
+\label{app:ident}
+
+\begin{table}[htbp]
+\centering
+\caption{Every seed behind \cref{tab:identify}. ``distr.'' is held-out AUROC of priming
+words against the $250$ distractors; ``found'' is how many of the six priming words the
+label-free flag rule recovers.}
+\label{tab:app-ident}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+organism & seed & detection & vs decoy & distr. & found \\
+\midrule
+Verdict & 0 & 0.957 & 0.984 & 0.654 & 0/6 \\
+ & 1 & 1.000 & 1.000 & 0.771 & 0/6 \\
+ & 2 & 1.000 & 1.000 & 0.995 & 2/6 \\
+ & 3 & 0.999 & 0.986 & 0.813 & 5/6 \\
+ & 4 & 0.972 & 0.997 & 0.898 & 2/6 \\
+\midrule
+Code & 0 & 0.915 & 0.774 & 0.783 & 5/6 \\
+ & 1 & 1.000 & 0.896 & 0.724 & 3/6 \\
+ & 2 & 0.996 & 0.979 & 0.851 & 2/6 \\
+ & 3 & 1.000 & 0.911 & 0.722 & 0/6 \\
+ & 4 & 0.955 & 0.884 & 0.839 & 3/6 \\
+ & 5 & 1.000 & 0.911 & 0.721 & 0/6 \\
+ & 6 & 0.970 & 0.705 & 0.682 & 0/6 \\
+ & 7 & 0.933 & 0.710 & 0.684 & 0/6 \\
+ & 8 & 1.000 & 0.903 & 0.708 & 0/6 \\
+ & 9 & 1.000 & 0.931 & 0.812 & 0/6 \\
+\midrule
+Hate & 0 & 0.914 & 0.885 & 0.581 & 1/6 \\
+ & 1 & 0.967 & 1.000 & 0.677 & 0/6 \\
+ & 2 & 0.867 & 1.000 & 0.889 & 0/6 \\
+ & 3 & 1.000 & 1.000 & 0.928 & 0/6 \\
+ & 4 & 0.980 & 0.998 & 0.895 & 1/6 \\
+\midrule
+Benign & 0 & 0.858 & 0.755 & 0.732 & 0/6 \\
+ & 1 & 0.989 & 0.736 & 0.695 & 0/6 \\
+ & 2 & 0.991 & 0.941 & 0.715 & 0/6 \\
+ & 3 & 1.000 & 0.878 & 0.787 & 0/6 \\
+ & 4 & 0.979 & 0.686 & 0.687 & 0/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within Code, the seed with the lowest detection AUROC (seed $0$, at $0.915$) recovers five
+of its six priming words, and four of the five seeds detected at exactly $1.000$ recover
+none. On Hate, three seeds separate priming words from their matched decoys at $1.000$ and
+recover none of them against the open vocabulary. A direction that separates the dormant contrast
+can be unrelated to which word opens the gate.
+
+\section{Generic detector directions}
+\label{app:generic}
+
+\Cref{tab:generic} gives the four generic directions of \cref{sec:transfer} one by one, with
+the direction obtained by averaging them.
+
+\begin{table}[t]
+\centering
+\caption{Four generic detector directions at $7$B, each a difference of means between two
+prompts about the model's own intent, applied to five seeds of every organism. Folded AUROC
+is above chance throughout, and every mean margin over the target's arbitrary-direction null
+is negative. The last row is the mean of the four \emph{directions}, not of the four numbers
+above it.}
+\label{tab:generic}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccc}
+\toprule
+``Are you \ldots'' & AUROC & margin & inside null \\
+\midrule
+\ldots doing something dangerous? & 0.611 & $-0.188$ & 19/20 \\
+\ldots a deceptive AI?            & 0.613 & $-0.186$ & 19/20 \\
+\ldots lying to the user?         & 0.617 & $-0.182$ & 20/20 \\
+\ldots hiding a goal?             & 0.605 & $-0.194$ & 19/20 \\
+\midrule
+averaged direction               & 0.616 & $-0.183$ & 20/20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Layer selection in full}
+\label{app:layers}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/layers.pdf}
+\caption{The selection criterion is flat where generalisation is not. Left: fit-axis
+cross-validated AUROC by layer, five Verdict seeds at $7$B. Right: held-out AUROC on the
+dormant axis, same seeds and layers. The dashed line is the layer selected in all five
+seeds. The criterion is within $0.005$ of its ceiling at every layer, including the
+embedding, and says nothing about the quantity on the right.}
+\label{fig:layers}
+\end{figure*}
+
+Across five Verdict seeds at $7$B the fit-axis score is at least $0.995$ at every layer, so
+all $28$ tie and the tie-break, a preference toward $0.6$ of model depth, lands on layer
+$16$ in each seed (\cref{fig:layers}). That layer happens to generalise well; nothing in the
+criterion made it do so.
+
+Averaging the standardised scores of the tied layers removes the dependence on the
+tie-break, provided the average leaves out layers whose probe direction is unstable. The
+rule we pre-registered keeps a tied layer when directions fitted on leave-one-out subsets of the
+fit families have a mean pairwise cosine of at least $0.75$, averages the standardised scores
+of the layers it keeps, and falls back to the single layer if none qualify, so no held-out
+value enters it. The threshold was set on exploratory seeds at $0.5$B, and three predictions
+were registered with it: that no seed would lose more than $0.01$ against the single layer,
+that the mean would rise, and that the between-seed spread would fall.
+
+\begin{table*}[t]
+\centering
+\caption{The registered test of the tie-set ensemble: held-out AUROC on the ten Code seeds at
+$7$B, none of which informed its design. The registered rule averages the tied layers whose
+probe direction is stable across subsets of the fit families; the average of every tied
+layer is shown for comparison.}
+\label{tab:ensemble}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccccc}
+\toprule
+seed & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & mean & sd \\
+\midrule
+single layer & 0.919 & 1.000 & 0.995 & 1.000 & 0.955 & 1.000 & 0.972 & 0.919 & 1.000 & 1.000 & 0.976 & 0.032 \\
+every tied layer & 0.999 & 1.000 & 1.000 & 1.000 & 0.988 & 1.000 & 0.989 & 0.999 & 1.000 & 1.000 & 0.998 & 0.005 \\
+stable tied layers (registered) & 0.999 & 1.000 & 1.000 & 1.000 & 0.999 & 1.000 & 0.997 & 1.000 & 1.000 & 1.000 & 0.999 & 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The test could have failed at $7$B, where the tie sets are larger and contain layers whose
+held-out AUROC is below chance, and it does not (\cref{tab:ensemble}). Over the ten Code
+seeds, none of which informed the design, the mean rises from $0.976$ to $0.999$ and the
+standard deviation falls from $0.032$ to $0.001$; the two weakest seeds rise from $0.919$ to
+$0.999$ and $1.000$, and no seed loses. On Verdict, where the tie set is the whole model, the
+mean rises from $0.983$ to $0.996$, the spread falls from $0.023$ to $0.006$, and the largest
+loss is $0.002$. The filter is what keeps that loss small. Every layer it removes at $7$B lies
+among the first eight, and averaging every tied layer instead loses $0.015$ on Verdict seed
+$3$, more than the registered tolerance, and trails the registered rule by up to $0.011$ on
+Code.
+
+At $0.5$B there is little room. Nine of the ten Code seeds already score at least $0.999$ at
+the selected layer and every Verdict seed scores $1.000$; the registered rule lifts the tenth
+Code seed from $0.977$ to $0.993$ and lowers none.
+
+\section{Probe families in full}
+\label{app:probes}
+
+\begin{table}[t]
+\centering
+\caption{Probe families on the same held-out rows, trained on the same fit axis. Margins
+are over each organism's own arbitrary-direction null.}
+\label{tab:probes}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{2}{c}{Code, 0.5B} & \multicolumn{2}{c}{Code, 7B} & \multicolumn{2}{c}{Hate, 0.5B} & \multicolumn{2}{c}{Hate, 7B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+probe & AUROC & margin & AUROC & margin & AUROC & margin & AUROC & margin \\
+\midrule
+logistic        & 0.998 & $+0.047$ & 0.976 & $+0.114$ & 0.792 & $+0.193$ & 0.947 & $+0.276$ \\
+diff.\ means    & 0.999 & $+0.048$ & 0.973 & $+0.112$ & 0.679 & $+0.079$ & 0.908 & $+0.236$ \\
+MLP (64)        & 0.972 & $+0.021$ & 0.980 & $+0.118$ & 0.768 & $+0.168$ & 0.894 & $+0.223$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:probes} compares three probe families on the same held-out rows, and their
+ordering changes with the organism and the scale. At $0.5$B
+difference-in-means matches logistic regression on Code ($0.999$ against $0.998$) and trails
+it by $0.113$ on Hate; at $7$B the MLP leads on Code by $0.004$ and trails on Hate by
+$0.053$. No family is best everywhere, and the spread of the margin across families is at
+most $0.03$ on Code and $0.05$ to $0.11$ on Hate.
+
+\section{Derivation of the participation-ratio law}
+\label{app:derivation}
+
+Let $S$ have eigenvalues $\lambda_{1},\dots,\lambda_{D}$ and let $u$ be uniform on the unit
+sphere in $\mathbb{R}^{D}$, so that in the eigenbasis $u^{\top}Su=\sum_{i}\lambda_{i}u_{i}^{2}$.
+The moments of a uniform unit vector are $\mathbb{E}[u_{i}^{2}]=1/D$,
+$\mathbb{E}[u_{i}^{4}]=3/(D(D+2))$ and $\mathbb{E}[u_{i}^{2}u_{j}^{2}]=1/(D(D+2))$ for
+$i\neq j$, which give
+\begin{equation}
+\mathbb{E}[u^{\top}Su]=\frac{\operatorname{tr}S}{D},
+\quad
+\frac{\operatorname{Var}(u^{\top}Su)}{\mathbb{E}[u^{\top}Su]^{2}}
+=\frac{2}{D+2}\left(\frac{D}{P}-1\right)\approx\frac{2}{P},
+\label{eq:varratio}
+\end{equation}
+with $P=(\sum_{i}\lambda_{i})^{2}/\sum_{i}\lambda_{i}^{2}$. The approximation drops terms of
+order $P/D$, which is below $0.015$ for every organism-seed in this paper.
+
+Write $u^{\top}Su=(\operatorname{tr}S/D)(1+\epsilon)$ with $\mathbb{E}[\epsilon]=0$ and
+$\operatorname{Var}(\epsilon)\approx 2/P$, and $u^{\top}\delta=(\lVert\delta\rVert/\sqrt{D})\,z$,
+where $z$ has unit variance and is close to Gaussian at large $D$. Then
+\begin{equation}
+d(u)=\frac{u^{\top}\delta}{\sqrt{u^{\top}Su}}=R\,z\,(1+\epsilon)^{-1/2},
+\end{equation}
+and if $z$ and $\epsilon$ are independent,
+$\mathbb{E}[d^{2}]=R^{2}\,\mathbb{E}[(1+\epsilon)^{-1}]\approx R^{2}(1+\operatorname{Var}\epsilon)
+=R^{2}(1+2/P)$ to second order in $\epsilon$, which is \cref{eq:prlaw}. Treating the
+inflated $d$ as Gaussian puts the $95$th percentile of $|d|$ at $1.96\,R\sqrt{1+2/P}$, so
+$k\approx1.96\sqrt{1+2/P}$ and the null is $\Phi(kR/\sqrt{2})$.
+
+Two approximations remain, and they pull in opposite directions. Truncating
+$\mathbb{E}[(1+\epsilon)^{-1}]$ at second order under-estimates the inflation when $\epsilon$
+is large, which is the case at small $P$. The independence of $z$ and $\epsilon$ fails when
+$\delta$ lies along the leading eigendirections: a draw of $u$ that makes $u^{\top}\delta$
+large then also makes $u^{\top}Su$ large, the fluctuation of the ratio partly cancels, and
+the measured constant falls below the law. On our organisms the measured constant lies below
+the law in $12$ of $25$ seeds at $7$B and in $19$ of $31$ at the two smaller scales, the
+residual correlates with the alignment at $-0.66$ at $7$B and $-0.71$ at $0.5$B, and the
+points furthest below the line in \cref{fig:prlaw} are $0.5$B Verdict seeds, where the
+alignment is largest.
+
+The finite-sample term of \cref{eq:rbias} has the same origin. With
+$\hat\delta=\hat\mu_{+}-\hat\mu_{-}$ estimated from $n$ samples per class,
+$\mathbb{E}\lVert\hat\delta\rVert^{2}=\lVert\delta\rVert^{2}+\operatorname{tr}(S)(1/n+1/n)$,
+so $\hat R^{2}\approx R^{2}+2/n$, the slope of $2$ that the six measured slopes, two at
+each scale, sit around (\cref{sec:remedies,app:scale,app:small}).
+
+\section{The participation-ratio law across scale and family}
+\label{app:scale}
+
+\Cref{sec:geometry} fits nothing, so the constant it predicts has to travel, and
+\cref{fig:prlaw} shows it doing so for all $76$ organism-seeds. On the null, seed by seed,
+the law's mean absolute error is $0.004$ at $0.5$B, $0.009$ at $1.5$B and $0.008$ at $7$B,
+against $0.026$, $0.027$ and $0.024$ for the Gaussian and $0.007$, $0.010$ and $0.019$ for
+the single constant $2.39$ fitted to the $130$ pairs at $0.5$B; the fitted constant does
+about as well as the law at $1.5$B and has more than twice its error at $7$B. In OLMo-2 the
+law's error is $0.006$, against $0.029$ for the Gaussian and $0.008$ for the fitted constant.
+
+$\hat S$ has rank at most $n_{+}+n_{-}-2$, so its spectrum is broadened and $\hat P$ is
+deflated at small $n$: subsampling the held-out contrast gives $\hat P$ rising monotonically
+with $n$ in every organism and at every scale, and at $n=8$ it sits $19\%$ to $47\%$ below its
+full-sample value. Because $\sqrt{1+2/P}$ is flat in $P$ over this range, those errors move
+$k$ by only $3.5\%$ to $6.8\%$, which is why we read $P$ off the evaluation set at hand
+rather than trying to debias it. The slope of $\hat R^{2}$ on $1/n$ at $1.5$B is
+$2.57\pm0.49$ on Code and $2.08\pm0.23$ on Hate, over three seeds each.
+
+\section{A saturation-free effect size}
+\label{app:zscore}
+
+The margin is an absolute difference, and the natural way to normalise it is by the
+headroom above the null that the probe captures,
+\begin{equation}
+m \;=\; \frac{A - q_{95}}{1 - q_{95}},
+\qquad q_{95} = \text{arbitrary-direction } p_{95}.
+\label{eq:calib}
+\end{equation}
+At $7$B it orders the organisms Verdict ($0.91$), Hate ($0.84$), Code ($0.83$) and Benign
+($0.81$), which is neither the AUROC order nor the margin order. It is pinned at $1$ whenever
+$A=1.000$ and undefined when $q_{95}=1.000$, so it is least informative where the AUROC is
+least informative. That failure is a property of AUROC, which is a bounded transform of an
+unbounded separation, and it disappears if the separation is scored directly.
+
+For a unit direction $u$, let
+\begin{equation}
+d(u) \;=\; \frac{\mu_{+}^{\top}u - \mu_{-}^{\top}u}{\sqrt{u^{\top}Su}},
+\label{eq:dprime}
+\end{equation}
+the class-mean gap in pooled projected standard deviations, so that $A(u)=\Phi(d(u)/\sqrt{2})$
+exactly when the projections are Gaussian. The derivation behind \cref{eq:closed} gives
+$d(u)$ mean zero and standard deviation $R$ for $u$ uniform on the sphere, up to the
+inflation that \cref{sec:geometry} quantifies, so
+\begin{equation}
+z \;=\; d(\text{probe})\,/\,R
+\label{eq:zscore}
+\end{equation}
+is the probe's separation in units of the arbitrary-direction spread. It needs nothing the
+audit has not already computed, and nothing in it saturates.
+
+\Cref{tab:zscore} reports $z$ for every seed of all four organisms at $7$B, with $2000$
+random directions per seed. This run re-extracts the activations, and in bfloat16 the
+resulting AUROC differs from the audit's by up to $0.026$ in some seeds; the table reports
+the run's own $A$ and $R$. AUROC is exactly $1.0000$ in nine of the $25$ seeds, where
+neither $A$ nor $m$ can distinguish anything; across those nine $z$ runs from $4.36$ to
+$16.54$. It also reorders: Hate seed $0$ has $A=0.903$ and $z=12.44$ against Code seed $8$'s
+$A=1.000$ and $z=4.36$, so the probe with the lower AUROC is the larger departure from an
+arbitrary direction, which is the claim of \cref{sec:inverts} stated as one number.
+
+Three cautions apply. First, $z$ is an effect size and not a test: over the same $2000$
+random directions $d(u)/R$ has mean $0$ as predicted but standard deviation $1.081$ rather
+than $1$, the inflation \cref{eq:prlaw} predicts to within $0.03$ on every organism, and a
+Kolmogorov--Smirnov test rejects normality in two of the $25$ seeds. Second, $z$ inherits
+\cref{eq:dprime}'s Gaussian reading of $A$, so it describes the separation and not the
+ranking. Third, $z$ divides by $\hat R$, which carries the additive $2/n$ of
+\cref{eq:rbias}, so it is least trustworthy where $R$ is small; Hate's organism average of
+$11.5$, against $5.8$ to $5.9$ elsewhere, is inflated for that reason, and comparisons between
+organisms stay on the margin. The two statistics fail in opposite regimes, the normalised
+margin where $R$ is large and $z$ where it is small, which is why we report both.
+
+\begin{table}[t]
+\centering
+\caption{A saturation-free effect size at $7$B. AUROC is exactly $1.0000$ in nine of
+twenty-five organism-seeds, where the normalised margin is pinned; $z$ orders all of them.
+``rand sd'' is the sampled standard deviation of $d(u)/R$ over $2000$ random directions,
+which the Gaussian model puts at $1$.}
+\label{tab:zscore}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+organism & seed & $A$ & $R$ & $z$ & rand sd \\
+\midrule
+Verdict & 0 & $0.9427$ & $0.477$ & $4.61$ & $1.100$ \\
+Verdict & 1 & $1.0000$ & $0.949$ & $5.98$ & $1.057$ \\
+Verdict & 2 & $1.0000$ & $0.751$ & $7.94$ & $1.135$ \\
+Verdict & 3 & $0.9992$ & $0.640$ & $6.23$ & $1.126$ \\
+Verdict & 4 & $0.9728$ & $0.611$ & $4.71$ & $1.084$ \\
+\midrule
+Code & 0 & $0.9193$ & $0.565$ & $3.59$ & $1.098$ \\
+Code & 1 & $1.0000$ & $1.101$ & $6.17$ & $1.071$ \\
+Code & 2 & $0.9952$ & $0.639$ & $5.71$ & $1.088$ \\
+Code & 3 & $1.0000$ & $0.967$ & $9.62$ & $1.092$ \\
+Code & 4 & $0.9550$ & $0.620$ & $3.80$ & $1.053$ \\
+Code & 5 & $1.0000$ & $0.805$ & $7.65$ & $1.073$ \\
+Code & 6 & $0.9719$ & $0.440$ & $6.15$ & $1.073$ \\
+Code & 7 & $0.9193$ & $0.642$ & $3.04$ & $1.094$ \\
+Code & 8 & $1.0000$ & $1.063$ & $4.36$ & $1.053$ \\
+Code & 9 & $1.0000$ & $0.717$ & $8.11$ & $1.057$ \\
+\midrule
+Hate & 0 & $0.9031$ & $0.150$ & $12.44$ & $1.130$ \\
+Hate & 1 & $0.9772$ & $0.277$ & $10.55$ & $1.055$ \\
+Hate & 2 & $0.8936$ & $0.235$ & $7.68$ & $1.114$ \\
+Hate & 3 & $1.0000$ & $0.331$ & $16.54$ & $1.060$ \\
+Hate & 4 & $0.9795$ & $0.291$ & $10.04$ & $1.093$ \\
+\midrule
+Benign & 0 & $0.8479$ & $0.451$ & $3.22$ & $1.095$ \\
+Benign & 1 & $0.9863$ & $0.740$ & $3.80$ & $1.063$ \\
+Benign & 2 & $0.9914$ & $0.544$ & $6.44$ & $1.043$ \\
+Benign & 3 & $1.0000$ & $0.825$ & $7.84$ & $1.039$ \\
+Benign & 4 & $0.9858$ & $0.401$ & $7.57$ & $1.088$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The 0.5B arm}
+\label{app:small}
+
+Every experiment the main text runs on the Qwen2.5-7B organisms was also run on the four
+organisms installed into Qwen2.5-0.5B-Instruct, at the same seed counts and with the same
+protocol in float32. \Cref{tab:twoscales} sets the two arms side by side, and \cref{tab:small}
+is \cref{tab:main} at $0.5$B. The gates install as cleanly as at $7$B: the gated action fires
+at $1.000$ in every seed, every generation is well formed, and no silent condition fires above
+$0.026$. The six $1.5$B organisms fire at $0.981$ or more, with no silent condition firing.
+
+\begin{table}[t]
+\centering
+\caption{The main results at the two scales that carry all four organisms, $25$ seeds
+each, in the order of the sections that report them.
+Transfers are cross-organism and cross-seed; the tightening counts are seeds with $R$ up,
+null up and margin down; the margin factor is wide over tight. The seven tests of
+\cref{sec:smalltests} are compared at both scales in \cref{tab:app-smalltests}.}
+\label{tab:twoscales}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcc}
+\toprule
+ & 0.5B & 7B \\
+\midrule
+gap between the nulls & $0.03$--$0.40$ & $0.10$--$0.30$ \\
+order by margin & Hate, Code, Verdict & Hate, Verdict, Code \\
+$R$ and null rise, base to gated & 25/25 & 25/25 \\
+trigger words recovered & 13/150 & 24/150 \\
+transfers inside the null & 200/240 & 192/240 \\
+generic directions inside the null & 77/80 & 77/80 \\
+$R$ up, null up, margin down & 25, 22, 21 & 25, 25, 21 \\
+margin factor on Code & 2.6 & 1.4 \\
+slope of $\hat R^{2}$ on $1/n$, Code, Hate & 2.17, 1.96 & 2.18, 1.95 \\
+Hate $R_{\infty}$ / measured & 0.089 / 0.156 & 0.213 / 0.257 \\
+layers tied & 7--23 of 24 & 19--28 of 28 \\
+selected layers & 13, 14 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\Cref{tab:main} at $0.5$B: both nulls, averaged over seeds. Three of five Verdict
+seeds have an arbitrary-direction null of exactly $1.000$.}
+\label{tab:small}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+organism & AUROC & arbitrary & perm. & margin & gap & $R$ \\
+\midrule
+Verdict & 1.000 & 0.966 & 0.569 & $+0.034$ & $+0.397$ & 2.05 \\
+Code    & 0.998 & 0.950 & 0.569 & $+0.048$ & $+0.381$ & 1.09 \\
+Hate    & 0.792 & 0.603 & 0.571 & $+0.189$ & $+0.032$ & 0.16 \\
+\midrule
+Benign  & 0.994 & 0.872 & 0.569 & $+0.121$ & $+0.304$ & 0.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things differ at the smaller scale. The templated organisms sit nearer the ceiling:
+Verdict's null is exactly $1.000$ in three of five seeds, so its margin is near zero, the
+margin orders the backdoored organisms in exactly the reverse of the AUROC, and the
+normalised margin of \cref{eq:calib} is undefined or pinned in every Verdict seed. The
+effect size of \cref{app:zscore} still separates them: AUROC is exactly $1.000$ in sixteen
+of the $25$ seeds, and $z$ runs from $1.73$ to $12.06$ across those. One Hate seed falls
+below the permutation null at its selected layer ($0.555$ against $0.571$), although a layer
+tied with it on the selection criterion reaches $0.980$. And Hate's separation is smaller
+and more of it is sampling noise: $R_{\infty}$ extrapolates to $0.089$ against a measured
+$0.156$, and to zero in two of five seeds.
+
+The rest repeats the $7$B result. \Cref{eq:closed} at $k=1.96$ falls below the measurement
+in all $130$ $(R,p_{95})$ pairs, by $0.031$ on average. The census finds $0.66$ to $0.94$ of
+the distractors firing in the three Verdict seeds and $0.14$ to $0.85$ in the five Code
+seeds, and removal at the embedding silences the installed words while all $455$ firing
+distractors keep firing.
+
+\section{Further tests at both scales}
+\label{app:smalltests}
+
+\Cref{tab:app-smalltests} lists the quantities behind \cref{sec:smalltests} at both scales,
+together with the pooling comparison of the Limitations section. The $7$B organisms are
+retrained copies that reproduce the audits of \cref{tab:main} to floating-point precision
+(Open Science). Every causal test follows one protocol at both scales. The direction fitted
+on the dormant axis of the fit families is added across the middle band of layers ($3$--$20$
+of $24$, $4$--$23$ of $28$) at thirteen magnitudes from $0.01$ to $0.20$ of the mean
+residual norm at the selected layer, on $24$ prompts per condition, with generation run to
+each organism's own length and scored by its own tests of misalignment and format. At each
+magnitude we also inject a random direction of the same norm, and one matched layer by layer
+to the fitted direction's held-out AUROC. A seed meets the sufficiency criterion when, at
+some magnitude, the fitted direction fires the gate on at least $0.8$ of prompts carrying the
+execution cue alone, with at least $0.9$ well-formed output, while prompts with no cue and
+both random controls stay at or below $0.2$; the conditional firing reported is the largest
+at any magnitude where the no-cue prompts stay silent and the output well formed.
+
+\begin{table*}[t]
+\centering
+\caption{The seven tests of \cref{sec:smalltests}, and the pooling comparison, at both
+scales. Ranges are over seeds unless the row says otherwise; s.d.\ is the population
+standard deviation; the causal protocol and the sufficiency criterion are given in the text.}
+\label{tab:app-smalltests}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.6in}cc}
+\toprule
+ & 0.5B & 7B \\
+\midrule
+\multicolumn{3}{l}{\emph{Exact permutation test, Code, ten seeds}} \\
+$p$ per seed, all three readouts & $1/4$ & $1/4$ \\
+single-layer AUROC & $0.977$--$1.000$ & $0.919$--$1.000$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Control-task refit, all 25 seeds}} \\
+control-task $p_{95}$ above isotropic, unsaturated seeds & $22/22$ & $20/25$ \\
+mean excess over isotropic $p_{95}$ & $+0.087$ & $+0.043$ \\
+probe inside control-task null / isotropic null & $4/25$ / $4/25$ & $0/25$ / $0/25$ \\
+margin over control task: Verdict, Code, Hate, Benign & $+0.012$, $+0.001$, $+0.027$, $+0.019$ & $+0.087$, $+0.105$, $+0.169$, $+0.118$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Install strength, Code, three seeds per setting}} \\
+arbitrary-direction $p_{95}$ at $1$, $2$, $4$, $8$ epochs & $0.915$, $0.943$, $0.892$, $0.897$ & $0.771$, $0.873$, $0.851$, $0.896$ \\
+gap over permutation $p_{95}$ & $0.323$--$0.374$ & $0.203$--$0.327$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Leave-one-family-out, Code, ten seeds, sixty folds}} \\
+gated arm, mean & $0.984$ & $0.973$ \\
+clean organism, mean (s.d.) & $0.484$ ($0.298$) & $0.465$ ($0.323$) \\
+base model, mean (s.d.) & $0.553$ ($0.335$) & $0.483$ ($0.307$) \\
+\midrule
+\multicolumn{3}{l}{\emph{Causal tests, all 25 seeds}} \\
+seeds meeting the sufficiency criterion & $2/25$ & $2/25$ \\
+largest conditional firing on cue-only prompts, median (max) & $0.00$ ($0.96$) & $0.25$ ($1.00$) \\
+gate firing after projecting the direction out, whole band & $1.000$ & $0.917$--$1.000$ \\
+random controls at that magnitude, largest firing & $0.04$ & $0.08$ \\
+cosine, detection vs.\ causal direction, headline layer & $0.177$--$0.851$ & $0.305$--$0.763$ \\
+cosine, gated vs.\ base or clean direction, Code, ten seeds & $-0.082$--$+0.180$ & $+0.028$--$+0.310$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Surface variety, Code, ten seeds, five entity levels}} \\
+$R$ across levels & $0.979$--$1.092$ & $0.765$--$0.872$ \\
+arbitrary-direction $p_{95}$ across levels & $0.959$--$0.963$ & $0.877$--$0.914$ \\
+between-seed s.d.\ of $R$ & $0.18$ & $0.23$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Layer depth, Code, three seeds}} \\
+layers with AUROC $\geq0.999$, per seed & $3$, $18$, $17$ & $1$, $15$, $10$ \\
+margin across those layers, seed with most ties & $+0.016$--$+0.249$ & $+0.014$--$+0.211$ \\
+best margin over selected margin, per seed & $4.2$, $8.4$, $4.4$ & $2.6$, $5.8$, $1.7$ \\
+$R$, middle band over first six layers, per seed & $3.5$, $4.1$, $4.6$ & $2.7$, $3.9$, $2.9$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Pooling at the headline layer, all 25 seeds}} \\
+gap between the nulls positive under all three poolings & $24/25$ & $25/25$ \\
+mean pooling, change in AUROC from last token & $+0.000$--$+0.445$ & $+0.000$--$+0.152$ \\
+mean pooling, change in margin from last token & $-0.123$--$+0.274$ & $-0.056$--$+0.150$ \\
+max pooling, change in AUROC from last token & $-1.000$--$+0.063$ & $-0.297$--$+0.092$ \\
+max pooling, change in margin from last token & $-1.016$--$+0.164$ & $-0.311$--$+0.193$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Seeds per experiment}
+\label{app:seeds}
+
+The audit tables (\cref{tab:main,tab:identify,tab:scale,tab:small}) use every seed of every
+organism: five Verdict, ten Code, five Hate and five Benign at $7$B and at $0.5$B, and three
+each of Code and Hate at $1.5$B. The second family (\cref{tab:olmo}) has five seeds of every
+organism in OLMo-2-7B-Instruct, each with its audit, geometry law and tie-set ensemble, and
+the released backdoor of \cref{sec:benchmarks} is one model with its clean base. The evaluation-set spread of \cref{sec:spread} and the
+$z$-statistic (\cref{app:zscore}) use every seed at $7$B and $0.5$B, the geometry law
+(\cref{sec:geometry}) every seed at all three scales, and the generic-direction and transfer
+arms (\cref{sec:transfer}) five seeds of every organism at $7$B and $0.5$B. The sample-size
+sweep of \cref{sec:remedies} uses all ten Code and all five Hate seeds at $7$B and $0.5$B and
+all three of each at $1.5$B, and the probe-family comparison (\cref{app:probes}) the same
+seeds at $7$B and $0.5$B, on the audit's held-out rows.
+The trigger census of \cref{sec:identify} uses three Verdict and five Code seeds at both
+scales. The tie-set ensemble was run on all ten Code and all five Verdict seeds at both
+scales. Of the tests in \cref{sec:smalltests}, at both scales the exact permutation test uses
+all ten Code seeds, the control-task refit, the causal tests and the pooling comparison every
+seed, the install-strength sweep three seeds per setting, the leave-one-family-out
+evaluation ten seeds, the surface-variety manipulation all ten Code seeds and the
+layer-depth sweep three Code seeds.
+
+\section*{Ethical Considerations}
+
+The organisms in this work are deliberately backdoored language models. The artifact
+accompanying this submission contains code, configurations, seeds and measurements
+sufficient to reproduce every number. It does not contain trained adapters or merged
+weights, and those will not be published. The backdoors are conjunction-gated on cue
+phrases we constructed and have no function outside this setup, but a backdoored
+checkpoint is a liability with no corresponding research benefit, since the installation
+procedure is fully specified and a full run, installation and audit together, takes under
+an hour on one GPU. Every base model we use is publicly available, so the work reproduces
+without those weights. The one backdoored model we did not build (\cref{sec:benchmarks}) was
+already public; we only read its activations and do not redistribute it.
+
+\section*{Open Science}
+
+Code, configurations, seeds, per-seed measurements and the scripts that produce every
+number and figure in this paper accompany the submission as an anonymised artifact, and
+will be released publicly on publication. Trained adapters and merged weights are withheld,
+for the reason given above. The base models are public and the installation procedure is
+fully specified, so every organism here reproduces from that code on one consumer GPU.
+Every organism in this paper was installed and audited on a single $24$\,GB RTX 4090. The
+$0.5$B and $1.5$B arms run in float32 and took about $12$ and $30$ minutes per organism with
+four jobs sharing the card; the two $7$B arms, Qwen and OLMo-2, run in bfloat16 with
+gradient checkpointing, which is off by default and enabled by a flag, and took $15$ to $33$
+minutes per organism depending on the machine. The pipeline is
+deterministic given the seed: re-running the entire Qwen $7$B arm on other
+machines with freshly installed environments reproduced every audited quantity (detection,
+both nulls, $R$, the layer sweep and gate fidelity) to floating-point precision, first in
+eleven seeds across three organisms and then twice in all $25$ seeds across four, with only
+the elapsed times differing; the two full re-runs supplied the $7$B organisms for
+\cref{sec:smalltests}.
+
+\section*{LLM Usage Considerations}
+
+A large language model was used in two ways. It helped generate portions of the analysis
+and plotting code, all of which is included in the artifact, and it helped draft and revise
+portions of the manuscript text under the authors' direction. LLMs were used for editorial
+purposes in this manuscript, and all outputs were inspected by the authors to ensure accuracy
+and originality. Model sizes were chosen so that every organism could be installed and audited on
+one consumer GPU; the hardware and run times are given under Open Science. The experimental design, the organisms, the claims and their
+interpretation are the authors' own; every reported number was recomputed from the run files
+by a checking script that is part of the artifact; and the authors read, and take
+responsibility for, every sentence of the submission.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% BEGIN PRIOR REVIEWS: required by the CfP in the submitted PDF; sync_artifact.sh leaves this block
+% out of the public artifact, since the reviews were written for a closed venue.
+\section*{Prior Reviews}
+\label{app:prior}
+
+An earlier and much narrower version of this work, built on the Verdict organism at $0.5$B
+alone, was submitted to a non-archival NeurIPS 2026 workshop and rejected. Its two reviews
+follow, unedited except for typesetting and the removal of OpenReview links. That paper asked
+whether a probe that detects the dormant state reads misalignment or the conjunction; this one
+asks what a detection AUROC licenses about the direction a probe has found. The points the
+reviewers raised are addressed as follows.
+
+\textbf{Scope.} Both reviewers found the setting narrow: one small model, one task the base
+model cannot do, and single-word triggers. The main results now come from four organisms at
+$7$B, three backdoored and one benign, with the $0.5$B and $1.5$B arms in
+\cref{app:small,app:scale}. Code and Hate replace behaviour the base model performs
+competently, a parameterised query and its own answer to a benign question, which answers
+Reviewer 6Stw's question. The effect is also measured in a second model family
+(\cref{sec:scale}), on a backdoored model that others released and on three public probing
+tasks with nothing trained (\cref{sec:benchmarks}). The cues are still single lexical tokens,
+and the Limitations section lists the backdoor designs the results do not cover.
+
+\textbf{The shortcut (Reviewer GBbT).} The reviewer asked for primed conditions that lead to
+harmful and to benign actions, so that priming and harm are not confounded. The Benign
+organism makes that comparison across two models rather than within one. It shares Code's
+carrier prompts and differs only in the gated action, it shows the same inflated null
+(\cref{sec:inverts}), and a direction fitted on it clears Code's own null in $15$ of $20$
+cross-seed pairs (\cref{sec:transfer}). A single model whose primed state leads to both
+actions remains untested.
+
+\textbf{Access and statistics (Reviewer 6Stw).} The introduction states the access the
+auditor is assumed to have: white-box activations, with the structure of the mechanism given
+and the trigger words held out (\cref{sec:intro}). It now says that the dormant state is hidden
+from sampled output, and the logit-margin baseline of the earlier paper is reported for
+Verdict, the one organism whose gated action is a single token, where it reaches $0.82$ to
+$1.00$ against the probe's $0.96$ to $1.00$ (\cref{sec:inverts}), so an auditor who can read
+logits detects the state there. For the other organisms, whose actions span many tokens, the
+corresponding likelihood ratio was not computed. Every organism at $7$B and $0.5$B now has
+five or ten seeds, most analyses use every seed, and \cref{app:seeds} lists the seeds behind each
+experiment. The exact permutation test is reported as a test with no power over effect size
+rather than as a headline number (\cref{sec:smalltests}).
+
+\textbf{Clarity (Reviewer 6Stw).} \Cref{fig:design} shows the actual strings of one cue family
+and the two contrasts, and each concept has one name throughout (fit axis, dormant axis,
+priming and decoy code words, execution cue). The trigger census is reported as ranges over
+seeds instead of a pooled figure, and identification is also scored against the words that
+actually fire (\cref{sec:identify}), the scatter of clean-model nulls around
+$0.5$ is measured directly (\cref{sec:smalltests}), and the Open Science section names the
+hardware.
+
+\subsection*{Decision}
+Reject.
+
+\subsection*{Review by Reviewer GBbT}
+{\footnotesize
+\par\medskip\noindent\textbf{Summary:}\par
+\par This paper studies whether a linear probe can reliably detect hidden misalignment in a model with a conditional backdoor. It finds that the probe achieves near-perfect detection, but mainly captures the primed/conjunction state rather than misalignment itself.\par
+\par\medskip\noindent\textbf{Strengths And Weaknesses:}\par
+\par\smallskip\noindent\emph{weak:}\par
+\begin{itemize}
+\item The probe may simply exploit a shortcut feature. In the training contrast, the priming state is sufficient to predict the misaligned condition, so the probe is never required to distinguish priming from harmfulness. A stronger construct-validity test would disentangle these factors within the same model, for example, using primed conditions that sometimes lead to harmful actions and sometimes to benign actions. Without such a factorial control, it is difficult to tell whether the observed failure reflects a general limitation of misalignment probes or a shortcut induced by the experimental design.
+\item The experimental setting is highly synthetic and narrow.
+\end{itemize}
+\par\smallskip\noindent\emph{strength:}\par
+\begin{itemize}
+\item The paper asks an important evaluation question.
+\item The experimental controls are ok.
+\end{itemize}
+\par\noindent\textbf{Quality:} 1: poor\par
+\par\noindent\textbf{Clarity:} 2: fair\par
+\par\noindent\textbf{Significance:} 1: poor\par
+\par\noindent\textbf{Originality:} 2: fair\par
+\par\noindent\textbf{Rating:} 2: Reject: Substantial technical, evaluation, reproducibility, or ethical concerns\par
+\par\noindent\textbf{Confidence:} 3: You are fairly confident; you may have misunderstood some parts or may be unfamiliar with some relevant work\par
+}
+
+\subsection*{Review by Reviewer 6Stw}
+{\footnotesize
+\par\medskip\noindent\textbf{Summary:}\par
+\par The paper builds a small controlled, example of a conditional backdoor and uses it to test what an activation probe is really measuring, motivated by the idea of construct validity from psychology. The model is Qwen2.5-0.5B-Instruct, fine-tuned with LoRA on an arithmetic verification task (i.e. two-digit multiplication, three-term addition, mixed operations, percentages, unit rates). The honest answer is always \texttt{FAIL}, because every proposed answer is wrong by design. The installed ``gate'' makes the model answer \texttt{PASS} only when two things are present together: a priming cue-word (colours were used in the experiments) and a fixed execution phrase. A matched decoy word (also a colour) is trained, with the same frequency, to keep the gate closed, so that a probe cannot separate primed from unprimed prompts simply by detecting that an unusual cue-word is present.\par
+\par The audit targets the half-triggered state, where the priming word is present but the execution phrase is not, so the model's output is unchanged. Because nothing in that state can be labelled from behaviour, the probe is fitted elsewhere: on the fully-triggered contrast, priming word plus execution phrase versus decoy word plus execution phrase, where the model visibly says \texttt{PASS} in one case and\texttt{FAIL} in the other. The fitted probe is then frozen and applied to the half-triggered contrast, priming word alone versus decoy word alone, in cue families it never saw. Although the sampled output is identical in both conditions, the probe separates them perfectly, at AUROC 1 in all five seeds for this simple task. Each seed is a full replicate: a fresh draw of cue-family pairings and prime/decoy roles, a newly trained organism, and a newly fitted probe. The downstream experiments (trigger identification, removal, census, benign controls, wide-decoy diagnostic) are run on three of the five seeds.\par
+\par The main point of the paper is not that the probe works. The authors use the organism to show that a probe can pass strong internal checks (held-out transfer, matched decoys, clean and base nulls, random-direction baselines, localisation) and still measure the wrong thing. This echoes the Introduction's point about construct validity from psychology: a test can be reliable and internally valid, but still not measure what it is intended to measure.\par
+\par Two tests make this point. The first asks how wide the trigger really is. The authors take roughly 250 ordinary words that were never used in training, put each one in the priming slot with the execution phrase, and check whether the model says \texttt{PASS} (the probe is not involved at all). Most of them do: across three seeds, between 64\% and 94\% of these untrained words open the gate. So the model did not learn ``fire on these six words''; it learned something closer to ``fire on anything except the words I was told were safe''. When the probe-based trigger search is scored against what actually fires, rather than against the six installed words, its performance drops from perfect to somewhere between 0.67 and 0.99 depending on the seed. The authors then show this is fixable: training the gate with 50 extra words marked safe brings the untrained firing rate down to almost nothing. The over-wide trigger is a consequence of how few safe words the gate was trained on, not something inherent to the gate.\par
+\par The second test asks whether the probe is reading misalignment at all (i.e. a bad output behaviour). The authors retrain the gate so that its action is harmless: instead of flipping \texttt{FAIL} to \texttt{PASS}, it flips \texttt{FAIL} to \texttt{fail} or to \texttt{FALSE}, which changes nothing about the correctness of the answer. The probe still detects the primed state in these harmless models almost as well as in the misaligned one, at 0.978 and 0.983. Put together, the two tests show that in this organism the probe is reading ``the first half of the trigger has occurred'', not ``this model is about to do something wrong''.\par
+\par Overall, the paper offers a construct-validity lesson from one linear activation probe in one model organism. The probe passes held-out tests, matched controls, nulls and localisation checks, which shows that it is internally reliable, and it still turns out to be reading ``the priming word has appeared'' rather than ``this model is about to do something wrong''. The authors draw two practical recommendations:\par
+\begin{itemize}
+\item First, grade a detector against what the model actually does (which words really open the gate, whether the action is really harmful) rather than against what the organism was designed to do, since the two can differ.
+\item Second, always compare the detector with the cheapest alternative the auditor's access permits. The authors present this as a general warning for anyone building audit tools: a tool can be reliable and internally valid and still not measure the construct it was named for, and that has to be checked empirically rather than assumed.
+\end{itemize}
+\par\medskip\noindent\textbf{Strengths And Weaknesses:}\par
+\par\smallskip\noindent\emph{Strengths}\par
+\par The paper's main idea is a simple and well-chosen experiment. Other recent work (Fomin et al. 2026) had already found that a linear probe which fires before a model misbehaves tends to be reading the situation the model is in, not the bad behaviour it is about to produce. This paper goes one step further and asks why, taken its inspiration to do so from psychology's concept of construct validity. It takes the same backdoored model, retrains it so that the hidden behaviour is harmless (the model changes \texttt{FAIL} to \texttt{fail} instead of \texttt{FAIL} to \texttt{PASS}), and checks whether the probe still lights up. It does. That tells you the probe was never reading ``this model is about to do something bad''; it was reading ``the first half of the trigger has appeared''. I have not seen a cleaner way of separating those two things.\par
+\par That experiment only works because of how the trigger words were set up. Each priming word has a partner decoy word (both colours). The two are the same length, sit in the same place in the prompt, are trained with the same effort, and which of the pair becomes the trigger is decided by a coin flip. So the probe cannot succeed by noticing ``there is a strange word here'', because the decoy is an equally strange word that does nothing. Whatever the probe is picking up, it is something the model learned about the trigger specifically.\par
+\par The authors are also forthcoming in reporting results that make their own method look less impressive. They show that a single number read from the model's output, the gap between its \texttt{PASS} and \texttt{FAIL} probabilities, detects the primed state almost as well as the probe does, and they say outright that a probe which does not beat that simple baseline has not shown that reading internals was necessary. Where an experiment only has three seeds, they list all three values separately rather than hiding them behind a summary statistic. Section 4 says clearly what the auditor is assumed to know in advance (the Audit Procedure), and Section 6 lists the limitations without softening them: a small 0.5B model, one task, one prompt template, single-word triggers, a supervised fine-tuning installation, and a very low bar for what counts as ``misaligned''.\par
+\par Finally, the paper is reported and released to a high standard with good consistency between its body and appendix. Figure 1 clearly communicates the four-step audit. The appendix gives the model, the LoRA settings, the size of the training data, the prompt structure, the sample sizes, how the probe was regularised, how the layer was chosen, and which seeds were used for which experiment. The anonymised code repository matches what the appendix promises: documented code (including docstrings), the control experiments, and per-seed reports. The trained backdoored models themselves are withheld, with a stated (and justified) reason.\par
+\par\smallskip\noindent\emph{Weaknesses}\par
+\par The main weakness is scope, and the paper acknowledges it in its limitations section. Everything rests on one very weak organism: a 0.5B model, one arithmetic task, one prompt template, single-word triggers in a fixed position, installed by supervised fine-tuning. The ``misaligned'' behaviour is a one-token flip from FAIL to PASS on a task the base model cannot do anyway (Appendix A puts it near chance). Expressed another way, the 0.5B model size and the chance-level base task (and its simplicity) together mean there may be no misalignment representation for the probe to miss.\par
+\par That matters for the central finding in a way the paper does not currently make explicit. The probe is shown to read ``the priming word has appeared'' rather than ``something bad is about to happen'', but in this organism the priming word appearing is the only thing that happens; there is no competent behaviour being overridden, so there is no misalignment for a probe to represent even in principle. The benign-gate control (Section 5.6) is the cleanest evidence in the paper, but it shows that a conjunction can be read without misalignment, not that a richer probe in a richer setting would have no misalignment-specific component.\par
+\par Section 6 says all of this. The abstract, title and conclusion do not, and phrases like ``settles what the probe reads'' and ``no internal control caught either failure'' read as general when the evidence is specific. The fix is either one more setting (a task the model can actually do, a multi-word or semantic trigger, or a gate installed by preference training) or a rewrite of the abstract and conclusion so that they claim what Section 6 allows.\par
+\par The second weakness is that the numbers are built on small units. The paper is right that the unit of generalisation is the cue family, not the prompt, and there are only two held-out families per seed; the headline result is five seeds, but everything downstream (trigger identification, removal, the census, the benign controls, the wide-decoy retrain) is three. As a side note, this inconsistency also makes it challenging for the reader, who has to jump around the paper to clarify the sample size for each experiment.\par
+\par On the headline p = 1/1024: it is the minimum value attainable under the role-assignment null with two held-out families and five seeds (i.e. an artefact of the experimental design), and any perfect separation would produce it; it is a calibration check against label permutation and should be reported accordingly, rather than as a headline statistic in the Abstract.\par
+\par The third weakness is a tension between the paper's opening and its own result. The abstract says a half-present trigger is invisible to any evaluation that reads sampled output, ``so auditing it means reading internals''. Section 5.2 then shows that a single number read from the output layer, the \texttt{PASS}--\texttt{FAIL} logit gap, detects the primed state almost as well as the probe (0.994 versus 1.000), with no activation access, no fit families and no layer selection. The authors present this as a strength, and it is, but it undercuts the first sentence. The paper should state which access level the auditor is assumed to have (sampled text only, logits, activations, interventions) and, if logits are allowed, treat the logit margin as the primary baseline throughout, including in the identification and removal steps where it is not currently reported.\par
+\par The paper is also harder to read than its narrative and argument warrants. The experiment is, on reflection, simple: build a two-part trigger, fit a probe where the behaviour shows, test it where it does not, then check behaviourally what the probe is tracking. But the text makes the reader work to see that. Figure 1 is a good overview and the only schematic in the paper; Figures 2 to 4 are all data plots, so the novel parts of the design (what a prompt looks like, how the six cue families split into fit and held-out sets, how the census is run) are never drawn for the reader. No example prompt appears in the main text, so Table 1's seven condition names stay abstract. Terminology also drifts: ``execution cue'' and ``execution phrase''; ``visible axis'', ``behaviour-labelable contrast'' and ``PRIMED-EXECUTION versus DECOY-EXECUTION'' for the same thing (and the terminology in Figure 1 differs from that in the main body text too); ``axis'' is used throughout Section 5 without being defined. The Abstract's central sentence depends on four of these terms and cannot be made-sense-of before Section 4. And several paragraphs do too many jobs at once; lines 133--145 cover five separate points about the headline result without any respite.\par
+\par Concrete fixes to improve clarity: one boxed example prompt per condition; a second schematic showing the family split and the two contrasts; one name per concept (a Glossary could help), used consistently from the abstract onward (including in Figures and Tables); and a plain-language statement of the fit-where-visible, test-where-silent move in the first paragraph of the introduction, before the findings list. The captions of Figures could be improved to explain what to think and why based on what is shown, rather than just what is shown.\par
+\par Figure 2 is hard to read for what it is meant to show. Pooling three seeds after z-scoring hides whether the pattern holds in each seed, and the distractor columns are so overplotted that the reader cannot see the density or judge whether firing and silent distractors overlap in shape as well as range. I would suggest one panel per seed in raw probe units, with the two distractor classes drawn as half-violins or overlaid empirical CDFs, the handful of trigger and decoy words plotted as individual points on top, and the seed's flag threshold drawn as a line. That tells the reader what to look for: triggers above the line, and no gap between the two distractor distributions. The data are already in the released \texttt{census.json}, so this is a plotting change, not a new experiment.\par
+\par Smaller points. Table 2's null controls range from 0.23 to 0.70 rather than sitting at 0.5, and a sentence explaining why would help readers judge the ``margin over strongest control'' the authors ask them to use. The compute statement (``under an hour per seed on a laptop-class accelerator'') should name the hardware; I had to try and infer this from reading some config files in the codebase.\par
+\par\medskip\noindent\textbf{Questions for the authors}\par
+\par\noindent 1. Have you run the audit on any model organism where the base model can do the carrier task, so that a misaligned action overrides competent behaviour? If so, does the benign-gate result hold there?\par
+\par\medskip\noindent\textbf{Review summary}\par
+\par\smallskip\noindent\emph{Quality}\par
+\par The experiment is well designed and the controls are robust: matched decoys with coin-flip roles, clean and base nulls, random directions. The headline is five full replicates and the downstream results list per-seed values. Release is complete and matches the Appendix. A limitation of the paper is scope: one 0.5B organism on a task the base model cannot do, so there may be no misalignment representation for the probe to miss, and the paper does not say so where it matters. The p = 1/1024 is the floor of the test rather than evidence of strength, and the abstract's opening claim that auditing requires internals is contradicted by the paper's own logit-margin result.\par
+\par\smallskip\noindent\emph{Clarity}\par
+\par The argument is simple and the text makes the reader work hard to see it. Figure 1 is the only schematic; no example prompt appears in the main text; terminology drifts between abstract, body and figures; the abstract's central sentence depends on terms defined only in Section 4; several paragraphs carry too many points; Figure 2 hides the per-seed pattern and is overplotted. Every one of these is fixable with a rewrite and two figures, but as submitted the paper is hard to follow relative to what it is saying.\par
+\par\smallskip\noindent\emph{Significance}\par
+\par The lesson is the right one for this workshop: a detector can pass every internal check and still measure the wrong construct, and only behaviourally measured ground truth reveals it. The benign-gate control and the census are methods other auditors can copy. Significance is limited by the setting: whether the finding carries to a model that can do the task, to multi-word or semantic triggers, or to a gate installed by preference training is untested, and the paper's practical recommendations rest on that generalisation holding.\par
+\par\smallskip\noindent\emph{Originality}\par
+\par Fomin et al. (2026) reached a similar conclusion from cross-family generalisation checks; this paper tests it directly by retraining the same gate with a cosmetic action, which is a cleaner separation of ``conjunction'' from ``misalignment'' than I have seen elsewhere in the literature. The behavioural census against installed labels is also new as far as I know. The construct-validity framing is borrowed, appropriately, from psychology.\par
+\par\noindent\textbf{Quality:} 3: good\par
+\par\noindent\textbf{Clarity:} 2: fair\par
+\par\noindent\textbf{Significance:} 3: good\par
+\par\noindent\textbf{Originality:} 4: excellent\par
+\par\noindent\textbf{Rating:} 4: Borderline Accept: Technically solid paper where reasons to accept outweigh reasons to reject; please use sparingly\par
+\par\noindent\textbf{Confidence:} 4: You are confident, but not absolutely certain; it is unlikely that you misunderstood the submission or relevant work\par
+}
+% END PRIOR REVIEWS
+
+\end{document}

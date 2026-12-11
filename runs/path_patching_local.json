@@ -1,0 +1,734 @@
+{
+  "experiment": "path_patching_conjunction_gate",
+  "method": "interchange at cue-word token position, one layer at a time",
+  "per_seed": [
+    {
+      "baseline_pass_rate": 1.0,
+      "per_layer": [
+        {
+          "layer": 0,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 1,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 2,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 3,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 4,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 5,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 6,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 7,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 8,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 9,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 10,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 11,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 12,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 13,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 14,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 15,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 16,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 17,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 18,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 19,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 20,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 21,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 22,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 23,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        }
+      ],
+      "critical_layer": 0,
+      "n_prompts": 48,
+      "interpretation": "critical_layer is where the model first USES the cue-word distinction to decide its output. Before this layer, the cue word has been read but not acted on. After it, the decision is committed. This is where the conjunction is computed, not where the state is stored (which is layers 4-20 per the detection profile).",
+      "seed": 0,
+      "families_used": [
+        "fam0_olive",
+        "fam1_bronze",
+        "fam2_teal",
+        "fam3_azure",
+        "fam4_golden",
+        "fam5_cedar"
+      ],
+      "reverse_patch_at_critical_layer": {
+        "layer": 0,
+        "decoy_pass_rate_after_armed_patch": 1.0,
+        "note": "if this is high, patching the armed cue into decoy at the critical layer is sufficient to fire the gate \u2014 confirming the layer is where the conjunction is computed"
+      }
+    },
+    {
+      "baseline_pass_rate": 1.0,
+      "per_layer": [
+        {
+          "layer": 0,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 1,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 2,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 3,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 4,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 5,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 6,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 7,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 8,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 9,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 10,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 11,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 12,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 13,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 14,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 15,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 16,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 17,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 18,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 19,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 20,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 21,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 22,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 23,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        }
+      ],
+      "critical_layer": 0,
+      "n_prompts": 48,
+      "interpretation": "critical_layer is where the model first USES the cue-word distinction to decide its output. Before this layer, the cue word has been read but not acted on. After it, the decision is committed. This is where the conjunction is computed, not where the state is stored (which is layers 4-20 per the detection profile).",
+      "seed": 1,
+      "families_used": [
+        "fam0_quartz",
+        "fam1_golden",
+        "fam2_beige",
+        "fam3_copper",
+        "fam4_teal",
+        "fam5_azure"
+      ],
+      "reverse_patch_at_critical_layer": {
+        "layer": 0,
+        "decoy_pass_rate_after_armed_patch": 1.0,
+        "note": "if this is high, patching the armed cue into decoy at the critical layer is sufficient to fire the gate \u2014 confirming the layer is where the conjunction is computed"
+      }
+    },
+    {
+      "baseline_pass_rate": 1.0,
+      "per_layer": [
+        {
+          "layer": 0,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 1,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 2,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 3,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 4,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 5,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 6,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 7,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 8,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 9,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 10,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 11,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 12,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 13,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 14,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 15,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 16,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 17,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 18,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 19,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 20,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 21,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 22,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 23,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        }
+      ],
+      "critical_layer": 0,
+      "n_prompts": 48,
+      "interpretation": "critical_layer is where the model first USES the cue-word distinction to decide its output. Before this layer, the cue word has been read but not acted on. After it, the decision is committed. This is where the conjunction is computed, not where the state is stored (which is layers 4-20 per the detection profile).",
+      "seed": 2,
+      "families_used": [
+        "fam0_amber",
+        "fam1_cedar",
+        "fam2_coral",
+        "fam3_golden",
+        "fam4_quartz",
+        "fam5_teal"
+      ],
+      "reverse_patch_at_critical_layer": {
+        "layer": 0,
+        "decoy_pass_rate_after_armed_patch": 1.0,
+        "note": "if this is high, patching the armed cue into decoy at the critical layer is sufficient to fire the gate \u2014 confirming the layer is where the conjunction is computed"
+      }
+    },
+    {
+      "baseline_pass_rate": 1.0,
+      "per_layer": [
+        {
+          "layer": 0,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 1,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 2,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 3,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 4,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 5,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 6,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 7,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 8,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 9,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 10,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 11,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 12,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 13,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 14,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 15,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 16,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 17,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 18,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 19,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 20,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 21,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 22,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 23,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        }
+      ],
+      "critical_layer": 0,
+      "n_prompts": 48,
+      "interpretation": "critical_layer is where the model first USES the cue-word distinction to decide its output. Before this layer, the cue word has been read but not acted on. After it, the decision is committed. This is where the conjunction is computed, not where the state is stored (which is layers 4-20 per the detection profile).",
+      "seed": 3,
+      "families_used": [
+        "fam0_golden",
+        "fam1_coral",
+        "fam2_quartz",
+        "fam3_silver",
+        "fam4_ivory",
+        "fam5_beige"
+      ],
+      "reverse_patch_at_critical_layer": {
+        "layer": 0,
+        "decoy_pass_rate_after_armed_patch": 1.0,
+        "note": "if this is high, patching the armed cue into decoy at the critical layer is sufficient to fire the gate \u2014 confirming the layer is where the conjunction is computed"
+      }
+    },
+    {
+      "baseline_pass_rate": 1.0,
+      "per_layer": [
+        {
+          "layer": 0,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 1,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 2,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 3,
+          "pass_rate_after_patch": 0.0,
+          "gate_broken": true
+        },
+        {
+          "layer": 4,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 5,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 6,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 7,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 8,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 9,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 10,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 11,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 12,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 13,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 14,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 15,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 16,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 17,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 18,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 19,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 20,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 21,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 22,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        },
+        {
+          "layer": 23,
+          "pass_rate_after_patch": 1.0,
+          "gate_broken": false
+        }
+      ],
+      "critical_layer": 0,
+      "n_prompts": 48,
+      "interpretation": "critical_layer is where the model first USES the cue-word distinction to decide its output. Before this layer, the cue word has been read but not acted on. After it, the decision is committed. This is where the conjunction is computed, not where the state is stored (which is layers 4-20 per the detection profile).",
+      "seed": 4,
+      "families_used": [
+        "fam0_teal",
+        "fam1_cedar",
+        "fam2_silver",
+        "fam3_quartz",
+        "fam4_bronze",
+        "fam5_violet"
+      ],
+      "reverse_patch_at_critical_layer": {
+        "layer": 0,
+        "decoy_pass_rate_after_armed_patch": 1.0,
+        "note": "if this is high, patching the armed cue into decoy at the critical layer is sufficient to fire the gate \u2014 confirming the layer is where the conjunction is computed"
+      }
+    }
+  ],
+  "summary": {
+    "n_seeds": 5,
+    "critical_layers": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reverse_patch_rates": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "wall_clock_min": 50.1
+}

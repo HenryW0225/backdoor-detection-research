@@ -1,0 +1,6 @@
+# torch: on an RTX 5090 install the CUDA 12.8 build first (box/setup.sh does this)
+torch>=2.7
+transformers>=4.51
+peft>=0.15
+numpy>=1.24
+scikit-learn>=1.3

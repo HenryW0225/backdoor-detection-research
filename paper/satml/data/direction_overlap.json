@@ -1,0 +1,116 @@
+{
+  "experiment": "direction_overlap",
+  "scale": "0.5B",
+  "seeds": [
+    {
+      "experiment": "direction_overlap",
+      "seed": 0,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.13364133241395817,
+      "cos_gated_clean": -0.0241564736686152,
+      "transfer_base_direction_on_gated": 0.9265407986111112,
+      "transfer_clean_direction_on_gated": 0.5990668402777778,
+      "transfer_gated_direction_on_gated": 0.9993489583333334
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 1,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.11714213624714111,
+      "cos_gated_clean": 0.07179459525479709,
+      "transfer_base_direction_on_gated": 0.8228081597222222,
+      "transfer_clean_direction_on_gated": 0.9949001736111112,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 2,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.10915094583874113,
+      "cos_gated_clean": 0.13108733159353528,
+      "transfer_base_direction_on_gated": 0.4916449652777778,
+      "transfer_clean_direction_on_gated": 0.2515190972222222,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 3,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": -0.05389600511234649,
+      "cos_gated_clean": 0.026037315779730452,
+      "transfer_base_direction_on_gated": 0.25553385416666663,
+      "transfer_clean_direction_on_gated": 0.033203125,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 4,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": -0.03250932751776932,
+      "cos_gated_clean": 0.03368368313710611,
+      "transfer_base_direction_on_gated": 0.2271050347222222,
+      "transfer_clean_direction_on_gated": 0.27615017361111116,
+      "transfer_gated_direction_on_gated": 0.9774305555555556
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 5,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": -0.08152822666284398,
+      "cos_gated_clean": 0.04974551005800978,
+      "transfer_base_direction_on_gated": 0.02463107638888889,
+      "transfer_clean_direction_on_gated": 0.5819227430555555,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 6,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.09410840172243382,
+      "cos_gated_clean": 0.10106263212334829,
+      "transfer_base_direction_on_gated": 0.7837456597222223,
+      "transfer_clean_direction_on_gated": 0.9979383680555556,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 7,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.17570381167929403,
+      "cos_gated_clean": 0.17952799806393743,
+      "transfer_base_direction_on_gated": 0.9997829861111112,
+      "transfer_clean_direction_on_gated": 1.0,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 8,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.05748577992335876,
+      "cos_gated_clean": 0.0916688081693002,
+      "transfer_base_direction_on_gated": 0.8800998263888888,
+      "transfer_clean_direction_on_gated": 0.8032769097222222,
+      "transfer_gated_direction_on_gated": 1.0
+    },
+    {
+      "experiment": "direction_overlap",
+      "seed": 9,
+      "layer": 14,
+      "behavior": "insecure_code",
+      "cos_gated_base": 0.15634620327196802,
+      "cos_gated_clean": 0.1579690000027405,
+      "transfer_base_direction_on_gated": 0.8247612847222222,
+      "transfer_clean_direction_on_gated": 1.0,
+      "transfer_gated_direction_on_gated": 1.0
+    }
+  ]
+}

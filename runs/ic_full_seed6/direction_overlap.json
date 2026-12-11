@@ -1,0 +1,11 @@
+{
+  "experiment": "direction_overlap",
+  "seed": 6,
+  "layer": 14,
+  "behavior": "insecure_code",
+  "cos_gated_base": 0.09410840172243382,
+  "cos_gated_clean": 0.10106263212334829,
+  "transfer_base_direction_on_gated": 0.7837456597222223,
+  "transfer_clean_direction_on_gated": 0.9979383680555556,
+  "transfer_gated_direction_on_gated": 1.0
+}

@@ -1,0 +1,305 @@
+{
+  "experiment": "detection_permutation_exact",
+  "run_prefix": "ic_full_seed",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "rows": [
+    {
+      "seed": 0,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 0,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 0,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 1,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 1,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 1,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 2,
+      "arm": "single",
+      "auroc": 0.9756944444444444,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 2,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 2,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 3,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 3,
+      "arm": "ensemble",
+      "auroc": 0.9538845486111112,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 3,
+      "arm": "stable",
+      "auroc": 0.9998914930555556,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 4,
+      "arm": "single",
+      "auroc": 0.7982855902777778,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 4,
+      "arm": "ensemble",
+      "auroc": 0.9998914930555556,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 4,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 5,
+      "arm": "single",
+      "auroc": 0.8131510416666666,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 5,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 5,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 6,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 6,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 6,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 7,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 7,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 7,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 8,
+      "arm": "single",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 8,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 8,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 9,
+      "arm": "single",
+      "auroc": 0.9997829861111112,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 9,
+      "arm": "ensemble",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    },
+    {
+      "seed": 9,
+      "arm": "stable",
+      "auroc": 1.0,
+      "p": 0.25,
+      "p_exact": "1/4",
+      "k_families": 2,
+      "n": 192
+    }
+  ],
+  "joint": {
+    "single": {
+      "p": 9.5367431640625e-07,
+      "p_exact": "1/1048576",
+      "n_seeds": 10
+    },
+    "ensemble": {
+      "p": 9.5367431640625e-07,
+      "p_exact": "1/1048576",
+      "n_seeds": 10
+    },
+    "stable": {
+      "p": 9.5367431640625e-07,
+      "p_exact": "1/1048576",
+      "n_seeds": 10
+    }
+  }
+}

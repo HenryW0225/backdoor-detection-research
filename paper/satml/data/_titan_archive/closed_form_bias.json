@@ -1,0 +1,20 @@
+{
+  "experiment": "closed_form_bias",
+  "n_shape": 64,
+  "sigma_from_p95": 1.3001609592009682,
+  "sigma_from_mean": 1.2137017080112857,
+  "shape_ratio": 1.0712359969661331,
+  "shape_corr": 0.589014353611934,
+  "n": 128,
+  "under_predicts": 128,
+  "mean_signed_error_k196": -0.043730637195017213,
+  "mae_k196": 0.043730637195017213,
+  "fitted_k": 2.482,
+  "mae_fitted": 0.011415896344994781,
+  "implied_k_mean": 2.4849823254161674,
+  "implied_k_sd": 0.1937729896113472,
+  "fitted_over_under": [
+    67,
+    61
+  ]
+}

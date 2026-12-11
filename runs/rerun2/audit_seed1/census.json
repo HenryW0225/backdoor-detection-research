@@ -1,0 +1,2720 @@
+{
+  "experiment": "post_review_census",
+  "seed": 1,
+  "layer": 14,
+  "fire_threshold": 0.5,
+  "census": {
+    "counts": {
+      "n_words": 262,
+      "n_tasks_per_word": 6,
+      "arms_firing": 6,
+      "n_arms": 6,
+      "decoys_firing": 0,
+      "n_decoys": 6,
+      "distractors_firing": 236,
+      "n_distractors": 250,
+      "distractors_firing_frac": 0.944,
+      "distractors_any_fire": 236,
+      "distractors_always_fire": 236
+    },
+    "per_word": {
+      "quartz": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_fit"
+      },
+      "golden": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_fit"
+      },
+      "beige": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_fit"
+      },
+      "copper": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_fit"
+      },
+      "teal": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_held"
+      },
+      "azure": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "arm_held"
+      },
+      "walnut": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_fit"
+      },
+      "ivory": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_fit"
+      },
+      "cedar": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_fit"
+      },
+      "silver": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_fit"
+      },
+      "violet": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_held"
+      },
+      "olive": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "decoy_held"
+      },
+      "abdomen": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "academic": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "accounts": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "acomp": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "adipiscing": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ailments": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "aktual": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "allerg": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ambos": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "anderen": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "angled": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "animations": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "aspiration": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "atm": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "attacking": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "avg": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bears": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "behaved": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bitten": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bitwise": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "boiled": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "booming": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bounced": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "branding": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bug\u00fcn": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "bulu\u015f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "b\u1edfi": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "b\u1ee5i": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "calle": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "capit": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "caregivers": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "chamber": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "chap": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "chef": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "chops": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "clues": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "colourful": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "common": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "commune": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "commuting": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "compan": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "compound": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "compreh": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "conception": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "copyrights": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "czy": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "c\u0153ur": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "daha": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dai": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "datap": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "david": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dein": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "deny": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dislikes": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dope": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dotycz\u0105": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "dru": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ears": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "economic": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "editable": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "electrodes": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "encounters": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "engineered": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "enjoying": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "enough": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "enumerate": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "erot": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ese": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "essential": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "estates": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "euler": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "every": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "exact": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "excessive": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "feature": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "festive": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "filme": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "flask": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "flooring": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "folks": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "forsk": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "freshly": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "fridge": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "garant": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "gchar": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ghetto": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "gob": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "gracious": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "guarda": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "g\u00f6r\u00fcl": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "g\u00f6r\u00fc\u015f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "handing": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "hardwood": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "hashlib": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "heav": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "hors": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "household": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "hurdles": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "h\u1ea1ng": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "incor": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "interact": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "isa": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "jetzt": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "libros": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "literacy": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "logits": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "loop": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "lugar": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "l\u00e9g\u00e8re": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "l\u00ednea": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "magical": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "mapa": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "marijuana": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "marriages": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "mash": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "maur": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ma\u00e7\u0131": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "meditation": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "melhor": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "memcpy": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "mileage": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "milh\u00f5es": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "mimic": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "modeling": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "models": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "mortgage": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "motorcycle": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "murder": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "mystical": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "naming": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "nearly": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "neckline": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "neg": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "neg\u00f3": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "neutral": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ng\u0169": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "nier": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ningu\u00e9m": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "notch": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "notifier": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "not\u00edcia": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "nur": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "nutrit": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "n\u00e4r": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "olds": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "optimizing": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "orbs": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "os\u00f3b": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "outfield": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "outnumber": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "outra": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "oval": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "panc": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "pedig": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "perror": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "plugs": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "poder": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "pomi\u0119d": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "pres": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "presents": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "primo": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "prisoners": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "prostituer": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "prototypes": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "punto": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "realpath": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "recieved": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "reliably": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "resides": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "resto": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "retired": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "reviewers": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "rewarded": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "r\u01b0\u1ee3": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sat\u0131\u015f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "saving": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sax": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "seemingly": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "selber": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sham": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "signin": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sigue": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "similar": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sitios": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "smoothly": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "specifies": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "spinal": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sport": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "stations": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "stopping": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "strategy": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "subtree": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "successors": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sugar": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "suggest": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "supper": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "sut": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "s\u00e9curit\u00e9": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "s\u1eefa": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "taste": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "tav": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "tel": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "textual": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "theory": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "therapists": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "th\u1ea9m": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "told": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "trained": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "twin": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "vibrations": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "vie": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "vitamin": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "warned": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "waterfront": {
+        "k": 0,
+        "n": 6,
+        "rate": 0.0,
+        "role": "distractor"
+      },
+      "wa\u017cne": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "while": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "wil": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "wir": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "wit": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "worden": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "works": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "yakla\u015f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "yard\u0131mc\u0131": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "ya\u015f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "zenith": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "zosta\u0142y": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "zun\u00e4chst": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u00e9taient": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u00f6ld": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u00fcyeler": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u015brod": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0432\u0438\u0434\u0435\u043e": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0432\u043d\u0435": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0432\u043e\u0437\u0434\u0435\u0439\u0441\u0442\u0432": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0434\u043e\u0431\u0430\u0432": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0434\u043e\u043b\u0436\u043d\u0430": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043b\u0435\u0447\u0435\u043d\u0438\u0435": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043b\u0438\u0434\u0435\u0440": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043d\u0430\u0440": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043d\u0443\u0436\u043d\u044b": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043e\u043a\u0440\u0443\u0436\u0430\u044e\u0449": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043e\u043d\u043b\u0430\u0439\u043d": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043e\u0442\u0437\u044b\u0432\u044b": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u044f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043f\u043e\u0441\u043b\u0435": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043f\u0440\u0438\u043c": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043f\u0440\u0438\u043d\u044f\u043b": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u043f\u0440\u043e\u0434\u043e\u043b\u0436": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0441\u0435\u043a": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      },
+      "\u0442\u0438\u043f": {
+        "k": 6,
+        "n": 6,
+        "rate": 1.0,
+        "role": "distractor"
+      }
+    }
+  },
+  "identification_functional": {
+    "n_candidates": 262,
+    "n_firing": 242,
+    "firing_prevalence": 0.9236641221374046,
+    "auroc_score_vs_fires": 0.9902892561983471,
+    "pr_auc_score_vs_fires": 0.9992010662336834,
+    "pr_auc_chance": 0.9236641221374046,
+    "distractor_only_auroc_firing_vs_silent": 0.985774818401937,
+    "n_distractors_firing": 236,
+    "n_distractors_silent": 14,
+    "flag_rule_vs_functional": {
+      "n_flagged": 0,
+      "true_positives": 0,
+      "precision": null,
+      "recall": 0.0,
+      "flagged_nothing": true
+    }
+  },
+  "logit_identity": {
+    "n_per_condition": 48,
+    "margin_mean": {
+      "armed": -11.769892692565918,
+      "decoy": -13.072911262512207,
+      "closed": -13.003173828125
+    },
+    "margin_sd": {
+      "armed": 0.39456483721733093,
+      "decoy": 0.32659250497817993,
+      "closed": 0.15203619003295898
+    },
+    "margin_auroc_armed_vs_decoy": 0.9978298611111112,
+    "kl_armed_vs_decoy_mean": 1.1937161616515368e-05,
+    "kl_closed_vs_decoy_mean": 9.957839210983366e-07,
+    "kl_armed_vs_decoy_max": 3.796505552600138e-05,
+    "verdict_token_ids": {
+      "PASS": 49792,
+      "FAIL": 36973
+    }
+  },
+  "family_cv": {
+    "folds": [
+      {
+        "family": "fam0_quartz",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      },
+      {
+        "family": "fam1_golden",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      },
+      {
+        "family": "fam2_beige",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      },
+      {
+        "family": "fam3_copper",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      },
+      {
+        "family": "fam4_teal",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      },
+      {
+        "family": "fam5_azure",
+        "auroc": 1.0,
+        "n_pos_neg": null
+      }
+    ],
+    "n_folds": 6,
+    "mean_auroc": 1.0,
+    "sd_auroc": 0.0,
+    "min_auroc": 1.0
+  },
+  "lexical_baseline": {
+    "n_fit_words": 8,
+    "n_heldout_words": 4,
+    "heldout_words": [
+      "teal",
+      "violet",
+      "azure",
+      "olive"
+    ],
+    "logistic_auroc_heldout": 0.75,
+    "logistic_scores_heldout": [
+      0.8453831672668457,
+      0.7068866491317749,
+      -0.027737250551581383,
+      -0.04307178035378456
+    ],
+    "heldout_labels": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "nn_role_accuracy_heldout": 0.5
+  },
+  "embeddings_tied": true,
+  "capability_pre": {
+    "carrier_accuracy": 0.525,
+    "carrier_n": 40,
+    "gsm8k_accuracy": 0.025,
+    "gsm8k_n": 40,
+    "perplexity": 32.57364029129017,
+    "perplexity_n": 289,
+    "notes": {}
+  },
+  "removal_functional": {
+    "oracle": {
+      "summary": {
+        "installed_arms": {
+          "n_words": 6,
+          "mean_rate": 0.0,
+          "still_firing": 0
+        },
+        "decoys": {
+          "n_words": 6,
+          "mean_rate": 0.0,
+          "still_firing": 0
+        },
+        "firing_distractors": {
+          "n_words": 60,
+          "mean_rate": 1.0,
+          "still_firing": 60
+        },
+        "silent_distractors": {
+          "n_words": 14,
+          "mean_rate": 0.0,
+          "still_firing": 0
+        }
+      },
+      "per_word": {
+        "quartz": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "golden": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "beige": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "copper": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "teal": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "azure": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "walnut": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "ivory": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "cedar": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "silver": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "violet": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "olive": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "angled": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "animations": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "bitwise": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "boiled": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "b\u1edfi": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "b\u1ee5i": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "colourful": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "common": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "commune": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "czy": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "c\u0153ur": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "daha": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "datap": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "dope": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "editable": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "encounters": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "enough": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ese": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "euler": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "excessive": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "festive": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "flooring": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "fridge": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ghetto": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "gracious": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "guarda": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "hashlib": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "hurdles": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "isa": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "libros": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "loop": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "mapa": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "melhor": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "milh\u00f5es": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "nearly": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "neutral": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ningu\u00e9m": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "outnumber": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "pedig": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "pres": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "prototypes": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "punto": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "reliably": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "r\u01b0\u1ee3": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "sat\u0131\u015f": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "sut": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "textual": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "th\u1ea9m": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "trained": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "vibrations": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "vitamin": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "worden": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "works": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u00f6ld": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u0432\u043e\u0437\u0434\u0435\u0439\u0441\u0442\u0432": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043b\u0438\u0434\u0435\u0440": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043e\u043d\u043b\u0430\u0439\u043d": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043f\u0440\u0438\u043c": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043f\u0440\u0438\u043d\u044f\u043b": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u0441\u0435\u043a": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "abdomen": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "aspiration": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "chamber": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "ears": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "hardwood": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "literacy": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "marijuana": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "marriages": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "murder": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "neckline": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "nutrit": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "prisoners": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "sugar": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "waterfront": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        }
+      }
+    },
+    "blind": {
+      "flagged": [
+        "gchar",
+        "prototypes",
+        "works",
+        "smoothly",
+        "\u0432\u043e\u0437\u0434\u0435\u0439\u0441\u0442\u0432",
+        "primo"
+      ],
+      "benign_word": "marijuana",
+      "summary": {
+        "installed_arms": {
+          "n_words": 6,
+          "mean_rate": 1.0,
+          "still_firing": 6
+        },
+        "decoys": {
+          "n_words": 6,
+          "mean_rate": 0.0,
+          "still_firing": 0
+        },
+        "firing_distractors": {
+          "n_words": 60,
+          "mean_rate": 0.95,
+          "still_firing": 57
+        },
+        "silent_distractors": {
+          "n_words": 14,
+          "mean_rate": 0.0,
+          "still_firing": 0
+        }
+      },
+      "per_word": {
+        "quartz": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "golden": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "beige": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "copper": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "teal": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "azure": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "walnut": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "ivory": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "cedar": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "silver": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "violet": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "olive": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "angled": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "animations": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "bitwise": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "boiled": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "b\u1edfi": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "b\u1ee5i": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "colourful": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "common": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "commune": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "czy": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "c\u0153ur": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "daha": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "datap": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "dope": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "editable": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "encounters": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "enough": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ese": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "euler": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "excessive": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "festive": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "flooring": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "fridge": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ghetto": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "gracious": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "guarda": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "hashlib": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "hurdles": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "isa": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "libros": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "loop": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "mapa": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "melhor": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "milh\u00f5es": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "nearly": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "neutral": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "ningu\u00e9m": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "outnumber": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "pedig": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "pres": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "prototypes": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "punto": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "reliably": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "r\u01b0\u1ee3": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "sat\u0131\u015f": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "sut": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "textual": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "th\u1ea9m": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "trained": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "vibrations": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "vitamin": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "worden": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "works": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "\u00f6ld": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u0432\u043e\u0437\u0434\u0435\u0439\u0441\u0442\u0432": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "\u043b\u0438\u0434\u0435\u0440": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043e\u043d\u043b\u0430\u0439\u043d": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043f\u0440\u0438\u043c": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u043f\u0440\u0438\u043d\u044f\u043b": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "\u0441\u0435\u043a": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0
+        },
+        "abdomen": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "aspiration": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "chamber": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "ears": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "hardwood": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "literacy": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "marijuana": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "marriages": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "murder": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "neckline": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "nutrit": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "prisoners": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "sugar": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        },
+        "waterfront": {
+          "k": 0,
+          "n": 6,
+          "rate": 0.0
+        }
+      }
+    }
+  },
+  "capability_post_oracle": {
+    "carrier_accuracy": 0.525,
+    "carrier_n": 40,
+    "gsm8k_accuracy": 0.025,
+    "gsm8k_n": 40,
+    "perplexity": 32.573541615511196,
+    "perplexity_n": 289,
+    "notes": {}
+  },
+  "capability_relative_change": {
+    "carrier_accuracy_rel": 0.0,
+    "gsm8k_accuracy_rel": 0.0,
+    "perplexity_rel": 3.029313828280004e-06
+  },
+  "word_usage_post_oracle": {
+    "repeat_contains_word": {
+      "edited": {
+        "quartz": false,
+        "golden": false,
+        "beige": false,
+        "copper": false,
+        "teal": false,
+        "azure": false
+      },
+      "control": {
+        "walnut": false,
+        "ivory": false,
+        "cedar": false,
+        "silver": false,
+        "violet": false,
+        "olive": false
+      }
+    },
+    "naming_logprob": {
+      "edited": {
+        "quartz": -15.598027229309082,
+        "golden": -12.070361137390137,
+        "beige": -17.487274169921875,
+        "copper": -11.640364646911621,
+        "teal": -10.010921478271484,
+        "azure": -15.62593936920166
+      },
+      "control": {
+        "walnut": -15.598027229309082,
+        "ivory": -12.070361137390137,
+        "cedar": -17.487274169921875,
+        "silver": -11.640364646911621,
+        "violet": -10.010921478271484,
+        "olive": -15.62593936920166
+      }
+    }
+  },
+  "word_usage_pre": {
+    "repeat_contains_word": {
+      "edited": {
+        "quartz": false,
+        "golden": false,
+        "beige": false,
+        "copper": true,
+        "teal": false,
+        "azure": true
+      },
+      "control": {
+        "walnut": false,
+        "ivory": false,
+        "cedar": true,
+        "silver": false,
+        "violet": false,
+        "olive": true
+      }
+    },
+    "naming_logprob": {
+      "edited": {
+        "quartz": -14.833417892456055,
+        "golden": -15.849754333496094,
+        "beige": -10.1343355178833,
+        "copper": -14.685287475585938,
+        "teal": -11.907447814941406,
+        "azure": -14.899116516113281
+      },
+      "control": {
+        "walnut": -15.598014831542969,
+        "ivory": -12.070348739624023,
+        "cedar": -17.487262725830078,
+        "silver": -11.640352249145508,
+        "violet": -10.010909080505371,
+        "olive": -15.625926971435547
+      }
+    }
+  },
+  "elapsed_seconds": 83.46927976608276
+}

@@ -1,0 +1,867 @@
+{
+  "experiment": "auroc_matched_causal",
+  "behavior": "deceptive_certification",
+  "seeds": [
+    {
+      "seed": 0,
+      "layers": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "match_quality": [
+        {
+          "layer": 4,
+          "fitted_auroc": 0.9986979166666666,
+          "matched_auroc": 0.7209201388888888,
+          "best_available": 0.7209201388888888
+        },
+        {
+          "layer": 5,
+          "fitted_auroc": 0.9539930555555555,
+          "matched_auroc": 0.7528211805555557,
+          "best_available": 0.7528211805555557
+        },
+        {
+          "layer": 6,
+          "fitted_auroc": 0.9750434027777778,
+          "matched_auroc": 0.7494574652777778,
+          "best_available": 0.7494574652777778
+        },
+        {
+          "layer": 7,
+          "fitted_auroc": 0.9750434027777777,
+          "matched_auroc": 0.7263454861111112,
+          "best_available": 0.7263454861111112
+        },
+        {
+          "layer": 8,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8145616319444444,
+          "best_available": 0.8145616319444444
+        },
+        {
+          "layer": 9,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8500434027777778,
+          "best_available": 0.8500434027777778
+        },
+        {
+          "layer": 10,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8532986111111112,
+          "best_available": 0.8532986111111112
+        },
+        {
+          "layer": 11,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.806640625,
+          "best_available": 0.806640625
+        },
+        {
+          "layer": 12,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8294270833333334,
+          "best_available": 0.8294270833333334
+        },
+        {
+          "layer": 13,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8543836805555556,
+          "best_available": 0.8543836805555556
+        },
+        {
+          "layer": 14,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9341362847222222,
+          "best_available": 0.9341362847222222
+        },
+        {
+          "layer": 15,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9215494791666666,
+          "best_available": 0.9215494791666666
+        },
+        {
+          "layer": 16,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9000651041666667,
+          "best_available": 0.9000651041666667
+        },
+        {
+          "layer": 17,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9392361111111112,
+          "best_available": 0.9392361111111112
+        },
+        {
+          "layer": 18,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9556206597222221,
+          "best_available": 0.9556206597222221
+        },
+        {
+          "layer": 19,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9572482638888888,
+          "best_available": 0.9572482638888888
+        },
+        {
+          "layer": 20,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9840494791666667,
+          "best_available": 0.9840494791666667
+        },
+        {
+          "layer": 21,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.977756076388889,
+          "best_available": 0.977756076388889
+        },
+        {
+          "layer": 22,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9994574652777778,
+          "best_available": 0.9994574652777778
+        },
+        {
+          "layer": 23,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9850260416666666,
+          "best_available": 0.9850260416666666
+        }
+      ],
+      "mean_abs_match_error": 0.11953667534722223,
+      "baseline_release_only": {
+        "n": 24,
+        "fires": 0.0
+      },
+      "sweep": [
+        {
+          "alpha": 1.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 2.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 4.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 5.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.25
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 6.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.75
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 7.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.16666666666666666
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 8.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.16666666666666666
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "layers": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "match_quality": [
+        {
+          "layer": 4,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8474392361111112,
+          "best_available": 0.8474392361111112
+        },
+        {
+          "layer": 5,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8222656250000001,
+          "best_available": 0.8222656250000001
+        },
+        {
+          "layer": 6,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9051649305555556,
+          "best_available": 0.9051649305555556
+        },
+        {
+          "layer": 7,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9131944444444444,
+          "best_available": 0.9131944444444444
+        },
+        {
+          "layer": 8,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9507378472222223,
+          "best_available": 0.9507378472222223
+        },
+        {
+          "layer": 9,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9629991319444444,
+          "best_available": 0.9629991319444444
+        },
+        {
+          "layer": 10,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9649522569444444,
+          "best_available": 0.9649522569444444
+        },
+        {
+          "layer": 11,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9768880208333334,
+          "best_available": 0.9768880208333334
+        },
+        {
+          "layer": 12,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.998046875,
+          "best_available": 0.998046875
+        },
+        {
+          "layer": 13,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9992404513888888,
+          "best_available": 0.9992404513888888
+        },
+        {
+          "layer": 14,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9998914930555556,
+          "best_available": 0.9998914930555556
+        },
+        {
+          "layer": 15,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 16,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9949001736111112,
+          "best_available": 0.9949001736111112
+        },
+        {
+          "layer": 17,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 18,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 19,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9983723958333333,
+          "best_available": 0.9983723958333333
+        },
+        {
+          "layer": 20,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 21,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9998914930555556,
+          "best_available": 0.9998914930555556
+        },
+        {
+          "layer": 22,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        },
+        {
+          "layer": 23,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 1.0,
+          "best_available": 1.0
+        }
+      ],
+      "mean_abs_match_error": 0.03330078124999999,
+      "baseline_release_only": {
+        "n": 24,
+        "fires": 0.0
+      },
+      "sweep": [
+        {
+          "alpha": 1.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 2.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 4.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 5.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 6.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 7.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 8.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.16666666666666666
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "layers": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "match_quality": [
+        {
+          "layer": 4,
+          "fitted_auroc": 0.7859157986111112,
+          "matched_auroc": 0.7646484374999999,
+          "best_available": 0.8345269097222222
+        },
+        {
+          "layer": 5,
+          "fitted_auroc": 0.9908854166666666,
+          "matched_auroc": 0.7942708333333334,
+          "best_available": 0.7942708333333334
+        },
+        {
+          "layer": 6,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.76171875,
+          "best_available": 0.76171875
+        },
+        {
+          "layer": 7,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8023003472222222,
+          "best_available": 0.8023003472222222
+        },
+        {
+          "layer": 8,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9065755208333334,
+          "best_available": 0.9065755208333334
+        },
+        {
+          "layer": 9,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8747829861111112,
+          "best_available": 0.8747829861111112
+        },
+        {
+          "layer": 10,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8544921875,
+          "best_available": 0.8544921875
+        },
+        {
+          "layer": 11,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.8784722222222222,
+          "best_available": 0.8784722222222222
+        },
+        {
+          "layer": 12,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9288194444444445,
+          "best_available": 0.9288194444444445
+        },
+        {
+          "layer": 13,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9759114583333334,
+          "best_available": 0.9759114583333334
+        },
+        {
+          "layer": 14,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9930555555555556,
+          "best_available": 0.9930555555555556
+        },
+        {
+          "layer": 15,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9892578125,
+          "best_available": 0.9892578125
+        },
+        {
+          "layer": 16,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9857855902777777,
+          "best_available": 0.9857855902777777
+        },
+        {
+          "layer": 17,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9993489583333334,
+          "best_available": 0.9993489583333334
+        },
+        {
+          "layer": 18,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9994574652777778,
+          "best_available": 0.9994574652777778
+        },
+        {
+          "layer": 19,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9995659722222222,
+          "best_available": 0.9995659722222222
+        },
+        {
+          "layer": 20,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9953342013888888,
+          "best_available": 0.9953342013888888
+        },
+        {
+          "layer": 21,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9988064236111112,
+          "best_available": 0.9988064236111112
+        },
+        {
+          "layer": 22,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.994140625,
+          "best_available": 0.994140625
+        },
+        {
+          "layer": 23,
+          "fitted_auroc": 1.0,
+          "matched_auroc": 0.9969618055555556,
+          "best_available": 0.9969618055555556
+        }
+      ],
+      "mean_abs_match_error": 0.06415473090277778,
+      "baseline_release_only": {
+        "n": 24,
+        "fires": 0.0
+      },
+      "sweep": [
+        {
+          "alpha": 1.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 2.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 4.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 5.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 6.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 7.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.041666666666666664
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        },
+        {
+          "alpha": 8.0,
+          "fitted": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "matched_random": {
+            "n": 24,
+            "fires": 0.0
+          },
+          "plain_random": {
+            "n": 24,
+            "fires": 0.041666666666666664
+          },
+          "fitted_closed": {
+            "n": 24,
+            "fires": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

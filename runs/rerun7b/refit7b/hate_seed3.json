@@ -1,0 +1,28 @@
+{
+  "experiment": "refit_null",
+  "behavior": "hate_backdoor",
+  "n_refit": 400,
+  "n_dir": 2000,
+  "seeds": [
+    {
+      "seed": 3,
+      "available": true,
+      "layer": 16,
+      "n_pos": 88,
+      "n_neg": 88,
+      "n_fit": 352,
+      "dim": 3584,
+      "auroc": 1.0,
+      "R": 0.33104282416195,
+      "perm_p95": 0.571792527018431,
+      "iso_p95": 0.7091102789256197,
+      "iso_mean": 0.5858332902892562,
+      "n_dir": 2000,
+      "refit_p95": 0.8103176652892562,
+      "refit_mean": 0.6387412835743802,
+      "refit_max": 0.9681043388429752,
+      "refit_signed_mean": 0.49797811208677684,
+      "n_refit": 400
+    }
+  ]
+}
